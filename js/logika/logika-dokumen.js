@@ -10,15 +10,10 @@ var SIM = SIM || {};
 (SIM._m = SIM._m || []).push([100, function (S) {
   'use strict';
   var F = S.F, J = S.Jurnal, Sp = S.Simpanan, D = S.Dok, galat = S.galat;
-<<<<<<< HEAD
   var NYATA_ANGGOTA = ['kwitansi', 'penarikan', 'kartu', 'pencairan', 'angsuran', 'bukti_potong'];
   var LAP_PENGURUS = ['lap_phu', 'lap_posisi', 'lap_ekuitas', 'lap_aruskas', 'lap_calk', 'lap_likuiditas', 'lap_shu', 'lap_pajak'];
   function jasaLabel(p) { var t = String(Number(p.tarif_jasa) || 0).replace('.', ','); return p.metode_jasa === 'manual' ? 'Diisi saat angsuran' : t + '% per bulan, ' + (p.metode_jasa === 'menurun' ? 'menurun dari sisa pokok' : 'flat dari pinjaman awal'); }
   function cariDok(ctx, jenis, refId) { return ctx.db.all('Dokumen').filter(function (d) { return d.jenis === jenis && d.ref_id === refId; })[0] || {}; }
-=======
-  var NYATA_ANGGOTA = ['kwitansi', 'penarikan', 'kartu'];
-  var LAP_PENGURUS = ['lap_phu', 'lap_posisi', 'lap_ekuitas', 'lap_aruskas', 'lap_calk', 'lap_likuiditas'];
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 
   function profilDok(ctx) { return Object.assign({}, S.setelan(ctx, 'profil'), { kota: S.setelan(ctx, 'laporan').kota || 'Bontang' }); }
   function kodeKartu(ctx, anggotaId) { return 'K' + ctx.env.hmac('kartu|' + anggotaId).replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 9); }
@@ -28,11 +23,7 @@ var SIM = SIM || {};
   /* data domain per jenis dokumen (siap dibentuk SIM.Dok.lembar di peramban atau server) */
   S.dataDokumen = function (ctx, jenis, ref) {
     if (ctx.user.role === 'pengurus') {
-<<<<<<< HEAD
       if (LAP_PENGURUS.indexOf(jenis) < 0) throw galat('FORBIDDEN', 'Pengurus hanya dapat melihat laporan keuangan, likuiditas, SHU, dan pajak.');
-=======
-      if (LAP_PENGURUS.indexOf(jenis) < 0) throw galat('FORBIDDEN', 'Pengurus hanya dapat melihat laporan keuangan dan likuiditas.');
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
       if (!S.setelan(ctx, 'hak_pengurus').laporan) throw galat('FORBIDDEN', 'Akses baca laporan belum diberikan Bendahara.');
     }
     if (ctx.user.role === 'anggota' && NYATA_ANGGOTA.indexOf(jenis) < 0) throw galat('FORBIDDEN', 'Dokumen ini tidak tersedia untuk anggota.');
@@ -91,7 +82,6 @@ var SIM = SIM || {};
       return { kode: a4.kode, tanggal: a4.tanggal, nama: a4.nama_aset + (a4.jumlah_unit ? ' (' + a4.jumlah_unit + ')' : ''), sumber: (S.ASET.SUMBER[a4.sumber_dana] || a4.sumber_dana) + (hb ? ' dari ' + hb.sumber_hibah + ' (' + hb.no_bast + ')' : ''),
         kondisi: a4.kondisi, lokasi: a4.lokasi || '-', keterangan: a4.keterangan || '-', nilai: Number(a4.nilai), pemegang: a4.pemegang, status: a4.status === 'aktif' ? 'sah' : 'dibatalkan', kode_verifikasi: di.kode_verifikasi || '' };
     }
-<<<<<<< HEAD
     if (jenis === 'pencairan') {
       var pj = ctx.db.get('Pinjaman', ref) || ctx.db.all('Pinjaman').filter(function (x) { return x.no_pinjaman === ref; })[0]; S.wajib(pj, 'Pinjaman tidak ditemukan.'); bolehAnggota(ctx, pj.anggota_id);
       var ap = ctx.db.get('Anggota', pj.anggota_id) || {}, bp = ctx.db.get('Bukti', pj.bukti_id) || {}, dp = cariDok(ctx, 'pencairan', pj.id), jd = []; try { jd = JSON.parse(pj.jadwal || '[]'); } catch (x) { }
@@ -132,8 +122,6 @@ var SIM = SIM || {};
       hP.per = hP.sampai < ctx.hariIni ? hP.sampai : ctx.hariIni; hP.tgl_setor = setP.tgl_setor; hP.tgl_lapor = setP.tgl_lapor; hP.bunga = S.Bunga.ringkasTahun(ctx, thP);
       return hP;
     }
-=======
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     if (/^lap_/.test(jenis)) {
       if (jenis !== 'lap_likuiditas' && ctx.user.role === 'anggota') throw galat('FORBIDDEN', 'Laporan tidak tersedia untuk anggota.');
       var bagian = String(ref || '').split('|');
@@ -145,11 +133,7 @@ var SIM = SIM || {};
       if (jenis === 'lap_lajur') dl.lajur = hs.lajur;
       return dl;
     }
-<<<<<<< HEAD
     throw galat('VALIDATION', 'Jenis dokumen tidak dikenal.');
-=======
-    throw galat('VALIDATION', 'Data nyata untuk dokumen ini tersedia setelah modulnya dibangun (Tahap ' + ((D.JENIS[jenis] || {}).tahap || 3) + '). Gunakan Data contoh.');
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   };
 
   S.daftar('dok.data', {
@@ -177,14 +161,9 @@ var SIM = SIM || {};
         if (!mulai) return out;
         for (var th = S.Periode.tahunBuku(ctx, ctx.hariIni); th >= S.Periode.tahunBuku(ctx, mulai); th--) {
           var rg = S.Periode.rentang(ctx, th), dari = rg.mulai < mulai ? mulai : rg.mulai, sampai = rg.selesai > ctx.hariIni ? ctx.hariIni : rg.selesai, pr = ctx.db.get('Periode', String(th));
-<<<<<<< HEAD
           var refL = jenis === 'lap_likuiditas' || jenis === 'lap_neraca_saldo' ? sampai : jenis === 'lap_pajak' ? String(th) : jenis === 'lap_shu' ? 'T' + th : dari + '|' + sampai;
           if (jenis === 'lap_shu') S.SHU.versi(ctx, th).forEach(function (v) { if (v.status !== 'diganti') out.push({ ref: v.id, nomor: 'SHU ' + th + ' v' + v.versi, judul: v.status === 'ditetapkan' ? 'Ditetapkan RAT' : 'Usulan tersimpan', tanggal: v.tanggal_rat || String(v.dibuat_pada).slice(0, 10), status: v.status === 'ditetapkan' ? 'sah' : 'draf' }); });
           out.push({ ref: refL, nomor: (jenis === 'lap_shu' ? 'Hitungan terkini ' : 'Tahun buku ') + th, judul: (D.JENIS[jenis] || {}).nama, tanggal: sampai, status: pr && pr.status === 'ditutup' ? 'sah' : 'draf' });
-=======
-          var refL = jenis === 'lap_likuiditas' || jenis === 'lap_neraca_saldo' ? sampai : dari + '|' + sampai;
-          out.push({ ref: refL, nomor: 'Tahun buku ' + th, judul: (D.JENIS[jenis] || {}).nama, tanggal: sampai, status: pr && pr.status === 'ditutup' ? 'sah' : 'draf' });
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
         }
         return out;
       }
@@ -204,11 +183,7 @@ var SIM = SIM || {};
   function opsiCetak(ctx, p, ukuran) {
     var tema = S.TemaAktif(ctx), lg = S.logoAktif(ctx), bawaan = ctx.env.logo ? ctx.env.logo() : {};
     var url = /^https:\/\/[^\s"'<>]{4,180}$/.test(String(p.urlApp || '')) ? String(p.urlApp).replace(/#.*$/, '') : '';
-<<<<<<< HEAD
     return { ukuran: ukuran, struk_lebar: S.setelan(ctx, 'dokumen').struk_lebar, template: tema.token.dokumen, aksenTema: tema.token.warna.utama, profil: profilDok(ctx), logo: lg ? lg.besar : bawaan.warna, logoMono: lg && lg.mono ? lg.mono : bawaan.mono, dicetak: ctx.waktu + ' WITA', url: url };
-=======
-    return { ukuran: ukuran, template: tema.token.dokumen, aksenTema: tema.token.warna.utama, profil: profilDok(ctx), logo: lg ? lg.besar : bawaan.warna, logoMono: lg && lg.mono ? lg.mono : bawaan.mono, dicetak: ctx.waktu + ' WITA', url: url };
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   }
   function lembarDenganQr(ctx, jenis, data, o) {
     var L = D.lembar(jenis, data, o.profil), urlV = o.url ? o.url + '#/v/' + L.verifikasi : '';

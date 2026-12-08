@@ -6,26 +6,15 @@
  * - Versi cache dinaikkan otomatis oleh tools/build.js (VERSI di bawah).
  * ===================================================================== */
 var AWALAN = 'kdkmp-';
-<<<<<<< HEAD
 var VERSI = AWALAN + '1.2.0';
 var FONT = AWALAN + 'font';
 var V = '?v=1.2.0';
-=======
-var VERSI = AWALAN + '1.1.0';
-var FONT = AWALAN + 'font';
-var V = '?v=1.1.0';
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 var INTI = [
   './', 'index.html', 'manifest.webmanifest',
   'css/app.css' + V,
   'js/config.js' + V, 'js/bersama-format.js' + V, 'js/bersama-tema.js' + V, 'js/bersama-dokumen.js' + V, 'js/ikon.js' + V,
-<<<<<<< HEAD
   'js/responsif.js' + V, 'js/ui.js' + V, 'js/api.js' + V, 'js/tema.js' + V, 'js/shell.js' + V, 'js/ekspor.js' + V, 'js/struk.js' + V,
   'js/hal/beranda.js' + V, 'js/hal/anggota.js' + V, 'js/hal/simpanan.js' + V, 'js/hal/kas.js' + V, 'js/hal/buku.js' + V, 'js/hal/aset.js' + V, 'js/hal/laporan.js' + V, 'js/hal/usaha.js' + V, 'js/hal/shupajak.js' + V, 'js/hal/dokumen.js' + V,
-=======
-  'js/responsif.js' + V, 'js/ui.js' + V, 'js/api.js' + V, 'js/tema.js' + V, 'js/shell.js' + V, 'js/ekspor.js' + V,
-  'js/hal/beranda.js' + V, 'js/hal/anggota.js' + V, 'js/hal/simpanan.js' + V, 'js/hal/kas.js' + V, 'js/hal/buku.js' + V, 'js/hal/aset.js' + V, 'js/hal/laporan.js' + V, 'js/hal/dokumen.js' + V,
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   'js/hal/tema.js' + V, 'js/hal/pengaturan.js' + V, 'js/hal/portal.js' + V, 'js/app.js' + V,
   'assets/lencana-96.png', 'assets/lencana-160.png', 'assets/lencana-320.png', 'assets/lencana-kop-240.png', 'assets/lencana-mono-240.png',
   'assets/icon-192.png', 'assets/icon-512.png', 'assets/favicon-64.png', 'assets/apple-touch-icon.png'

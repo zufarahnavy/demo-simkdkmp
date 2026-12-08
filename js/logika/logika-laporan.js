@@ -14,35 +14,20 @@ var SIM = SIM || {};
   var F = S.F, J = S.Jurnal, A = S.Akun, B = S.Buku, AK = S.AKUN, galat = S.galat;
   var KODE = { PIUTANG: '1130', PENYISIHAN: '1131', BEBAN_PENYISIHAN: '6300', BEBAN_BUNGA: '6400', UTANG_BUNGA: '2120', SHU: '3150' };
   var LABEL = {
-<<<<<<< HEAD
     '4110': 'Partisipasi jasa pinjaman anggota', '4120': 'Partisipasi penjualan barang gerai', '4130': 'Penjualan barang gerai kepada non-anggota', '2130': 'Utang pajak', '5100': 'Harga pokok penjualan',
-=======
-    '4110': 'Partisipasi jasa pinjaman anggota', '4120': 'Partisipasi penjualan barang gerai', '5100': 'Harga pokok penjualan',
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     '6400': 'Beban bunga simpanan sukarela', '6200': 'Beban operasional', '6300': 'Beban penyisihan kerugian piutang',
     '1130': 'Piutang pinjaman anggota', '1131': 'Penyisihan kerugian piutang', '1140': 'Persediaan barang gerai', '1150': 'Aset tetap/inventaris',
     '2120': 'Utang bunga simpanan', '2110': 'Simpanan sukarela anggota', '3110': 'Simpanan pokok', '3120': 'Simpanan wajib', '3140': 'Modal hibah', '3150': 'SHU belum dibagi'
   };
-<<<<<<< HEAD
   var URUT = ['1110', '1120', '1130', '1131', '1140', '1150', '2120', '2130', '2110', '3110', '3120', '3140', '3150', '4110', '4120', '4130', '5100', '6400', '6200', '6300'];
   var ARUS = {
     '2110+': 'Penerimaan simpanan sukarela', '2110-': 'Penarikan simpanan sukarela', '1130-': 'Penyaluran pinjaman kepada anggota', '1130+': 'Penerimaan angsuran pokok pinjaman',
     '4110+': 'Penerimaan jasa pinjaman', '4120+': 'Penerimaan penjualan gerai', '4130+': 'Penerimaan penjualan kepada non-anggota', '2130-': 'Pembayaran utang pajak', '1140-': 'Pembelian persediaan', '1140+': 'Penerimaan dari persediaan',
-=======
-  var URUT = ['1110', '1120', '1130', '1131', '1140', '1150', '2120', '2110', '3110', '3120', '3140', '3150', '4110', '4120', '5100', '6400', '6200', '6300'];
-  var ARUS = {
-    '2110+': 'Penerimaan simpanan sukarela', '2110-': 'Penarikan simpanan sukarela', '1130-': 'Penyaluran pinjaman kepada anggota', '1130+': 'Penerimaan angsuran pokok pinjaman',
-    '4110+': 'Penerimaan jasa pinjaman', '4120+': 'Penerimaan penjualan gerai', '1140-': 'Pembelian persediaan', '1140+': 'Penerimaan dari persediaan',
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     '6200-': 'Pembayaran beban operasional', '6400-': 'Pembayaran bunga simpanan sukarela', '2120-': 'Pembayaran bunga simpanan terutang',
     '1150-': 'Pembelian aset tetap', '1150+': 'Penjualan aset tetap', '3110+': 'Penerimaan simpanan pokok', '3110-': 'Pengembalian simpanan pokok',
     '3120+': 'Penerimaan simpanan wajib', '3120-': 'Pengembalian simpanan wajib', '3140+': 'Penerimaan modal hibah', '3140-': 'Pengembalian modal hibah', '3150-': 'Pembagian SHU'
   };
-<<<<<<< HEAD
   var URUT_ARUS = ['2110+', '2110-', '1130-', '1130+', '4110+', '4120+', '4130+', '1140-', '1140+', '6200-', '6400-', '2120-', '1150-', '1150+', '3110+', '3120+', '3140+', '3110-', '3120-', '3140-', '3150-'];
-=======
-  var URUT_ARUS = ['2110+', '2110-', '1130-', '1130+', '4110+', '4120+', '1140-', '1140+', '6200-', '6400-', '2120-', '1150-', '1150+', '3110+', '3120+', '3140+', '3110-', '3120-', '3140-', '3150-'];
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   var KELOMPOK_ARUS = { operasi: 'Arus kas dari kegiatan operasi', investasi: 'Arus kas dari kegiatan investasi', pendanaan: 'Arus kas dari kegiatan pendanaan' };
 
   function bulat2(x) { return Math.round(x * 100) / 100; }

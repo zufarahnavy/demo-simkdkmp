@@ -39,11 +39,7 @@
   X.uangInp = function (k, v, o) { return '<div class="grup-inp"><span class="awalan">Rp</span>' + X.inp(k, v || '', Object.assign({ uang: true, ph: '0' }, o || {})) + '</div>'; };
   X.sel = function (k, opsi, v, attr) { return '<select class="inp" id="f-' + k + '" name="' + k + '"' + (attr || '') + '>' + opsi.map(function (o) { o = Array.isArray(o) ? o : [o, o]; return '<option value="' + e(o[0]) + '"' + (String(o[0]) === String(v) ? ' selected' : '') + '>' + e(o[1]) + '</option>'; }).join('') + '</select>'; };
   X.segmen = function (nama, opsi, v) { return '<div class="segmen" data-segmen="' + nama + '">' + opsi.map(function (o) { return '<button type="button" data-v="' + e(o[0]) + '" class="' + (String(o[0]) === String(v) ? 'aktif' : '') + '">' + e(o[1]) + '</button>'; }).join('') + '</div><input type="hidden" name="' + nama + '" value="' + e(v) + '">'; };
-<<<<<<< HEAD
   X.segmenNilai = function (nama, opsi, v) { return X.segmen(nama, opsi, v == null ? '' : v); };   // X.segmen sudah membawa input tersembunyi (satu saja, agar pilihan terbaca)
-=======
-  X.segmenNilai = function (nama, opsi, v) { return X.segmen(nama, opsi, v) + '<input type="hidden" name="' + nama + '" value="' + e(v == null ? '' : v) + '">'; };
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   X.saklar = function (nama, cek, label) { return '<label class="saklar"><input type="checkbox" name="' + nama + '"' + (cek ? ' checked' : '') + '><span class="jalur"></span><span>' + e(label) + '</span></label>'; };
   /* baca semua isian bernama dalam wadah; input Rupiah dibaca sebagai angka */
   X.baca = function (wadah) {

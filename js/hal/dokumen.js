@@ -14,17 +14,10 @@
   function waktuCetak() { var b = Sesi.boot || {}; return F.tanggal(X.hariIni()) + ' ' + new Date(Date.now() + 8 * 3600e3).toISOString().slice(11, 16) + ' WITA' + (b.me ? ' · ' + b.me.nama : ''); }
   function opsi(paket, ukuran) {
     var tpl = paket.template || {};
-<<<<<<< HEAD
     return { ukuran: ukuran || (Dk.JENIS[paket.jenis] || {}).ukuran || 'A4', struk_lebar: paket.struk_lebar, template: tpl, aksenTema: paket.aksen, profil: paket.profil, logo: TemaApp.logo('kop'), logoMono: TemaApp.logo('mono'), dicetak: waktuCetak() };
   }
   /* tambahan CSS layar: kertas ber-margin seperti cetak, tanpa mengubah hasil cetak */
   function cssLayar(ukuran, lebarStruk) { var u = ukuran === 'struk' && Number(lebarStruk) === 58 ? { lebar: 58, tinggi: 0, margin: 2 } : (Dk.UKURAN[ukuran] || Dk.UKURAN.A4); return '@media screen{html{background:#fff}body{padding:' + u.margin + 'mm;width:' + u.lebar + 'mm;min-height:' + (u.tinggi ? u.tinggi + 'mm' : '0') + ';box-sizing:border-box}}'; }
-=======
-    return { ukuran: ukuran || (Dk.JENIS[paket.jenis] || {}).ukuran || 'A4', template: tpl, aksenTema: paket.aksen, profil: paket.profil, logo: TemaApp.logo('kop'), logoMono: TemaApp.logo('mono'), dicetak: waktuCetak() };
-  }
-  /* tambahan CSS layar: kertas ber-margin seperti cetak, tanpa mengubah hasil cetak */
-  function cssLayar(ukuran) { var u = Dk.UKURAN[ukuran] || Dk.UKURAN.A4; return '@media screen{html{background:#fff}body{padding:' + u.margin + 'mm;width:' + u.lebar + 'mm;min-height:' + (u.tinggi ? u.tinggi + 'mm' : '0') + ';box-sizing:border-box}}'; }
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 
   var Cetak = W.Cetak = {
     /* ambil data → lembar → HTML lengkap (dengan QR) */
@@ -36,11 +29,7 @@
         if (o.template) op.template = o.template;
         var L = Dk.lembar(jenis, paket.data, paket.profil), urlV = L.verifikasi ? X.urlApp() + '#/v/' + L.verifikasi : '';
         op.qr = urlV ? qrUrl(urlV) : ''; op.urlVerifikasi = urlV.replace(/^https?:\/\//, '').replace(/index\.html/, '');
-<<<<<<< HEAD
         op.judul = (Dk.JENIS[jenis].nama + ' ' + (L.nomor || '')).trim(); op.cssTambahan = cssLayar(ukuran, op.struk_lebar);
-=======
-        op.judul = (Dk.JENIS[jenis].nama + ' ' + (L.nomor || '')).trim(); op.cssTambahan = cssLayar(ukuran);
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
         return { html: Dk.html([L], op), L: L, paket: paket, urlV: urlV, ukuran: ukuran, nama: op.judul };
       });
     },
@@ -126,21 +115,13 @@
         return '<div class="label-grup" style="margin:14px 10px 6px">' + e(g) + '</div>' + grup[g].map(function (x) {
           return '<button type="button" data-jenis="' + x[0] + '" class="' + (x[0] === jenis ? 'aktif' : '') + '">' + ik(x[1].tahap ? 'file-clock' : 'file-text', 'kecil') + '<span class="tumbuh potong">' + e(x[1].nama) + '</span>' + (x[1].tahap ? '<span class="sb-tahap">T' + x[1].tahap + '</span>' : '') + '</button>';
         }).join('');
-<<<<<<< HEAD
       }).join('');
-=======
-      }).join('') + '<div class="label-grup" style="margin:14px 10px 6px">Menyusul (Tahap 3)</div>' + Dk.LAPORAN.map(function (l) { return '<button type="button" disabled>' + ik('file-chart-column', 'kecil') + '<span class="tumbuh potong">' + e(l[1]) + '</span><span class="sb-tahap">T3</span></button>'; }).join('');
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
       ctx.el.innerHTML = X.kepala('Pratinjau Dokumen', 'Yang tampil di sini sama dengan yang tercetak dan dikirim. Gaya dokumen diatur di Tampilan & Tema.', '<a class="btn" href="#/tema?tab=dokumen">' + ik('palette', 'kecil') + 'Atur gaya dokumen</a>') +
         '<div class="pratinjau-tata masuk-2"><aside class="kartu pad panel-kontrol"><div class="hanya-hp" style="margin-bottom:12px"><label class="label-grup" for="pilih-jenis" style="display:block;margin-bottom:8px">Jenis dokumen</label><select class="inp" id="pilih-jenis" data-pilih-jenis>' + Object.keys(Dk.JENIS).map(function (k) { return '<option value="' + k + '"' + (k === jenis ? ' selected' : '') + '>' + e(Dk.JENIS[k].nama) + (Dk.JENIS[k].tahap ? ' (contoh · Tahap ' + Dk.JENIS[k].tahap + ')' : '') + '</option>'; }).join('') + '</select></div><div class="daftar-jenis sembunyi-m" role="listbox" aria-label="Jenis dokumen">' + daftarJenis + '</div><hr class="garis sembunyi-m">' +
         '<div class="label-grup" style="margin-bottom:8px">Sumber data</div>' + X.segmenNilai('sumber', [['nyata', 'Dokumen nyata'], ['contoh', 'Data contoh']], contoh ? 'contoh' : 'nyata') +
         (J.nyata ? '' : '<p class="mini redup" style="margin-top:6px">Data nyata tersedia setelah modul Tahap ' + J.tahap + ' dibangun.</p>') +
         '<div data-ref style="margin-top:12px"></div><hr class="garis"><div class="label-grup" style="margin-bottom:8px">Ukuran kertas</div>' +
-<<<<<<< HEAD
         X.segmenNilai('ukuran', (jenis === 'struk' ? [['struk', 'Struk thermal']] : []).concat([['A5', 'A5'], ['A4', 'A4']]), ukuran) +
-=======
-        X.segmenNilai('ukuran', (jenis === 'struk' ? [['struk', 'Struk 80 mm']] : []).concat([['A5', 'A5'], ['A4', 'A4']]), ukuran) +
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
         '<div class="label-grup" style="margin:16px 0 8px">Mode pratinjau</div>' + X.segmenNilai('mode', [['layar', 'Layar (cepat)'], ['pdf', 'PDF sebenarnya']], mode) +
         (demo ? '<p class="mini redup" style="margin-top:6px">PDF sebenarnya dibuat server Apps Script; di mode demo gunakan Cetak → Simpan sebagai PDF.</p>' : '') + '</aside>' +
         '<section><div class="alat-dok"><div class="segmen" data-zoom><button type="button" data-v="0.75" class="' + (zoom === '0.75' ? 'aktif' : '') + '">75%</button><button type="button" data-v="pas" class="' + (zoom === 'pas' ? 'aktif' : '') + '">Pas</button><button type="button" data-v="1" class="' + (zoom === '1' ? 'aktif' : '') + '">100%</button></div>' +

@@ -212,10 +212,7 @@ var SIM = SIM || {};
       var row = S.cap(ctx, { id: S.id(ctx, 'KP'), tanggal: p.tanggal, kode_akun: kode, pembantu_id: ent.id, jenis: jenis, keterangan: F.rapikan(p.keterangan, 240), debit: d, kredit: k,
         bukti_id: bukti ? bukti.id : '', koreksi_dari: asal ? asal.id : '', status: 'aktif' }, true);
       ctx.db.insert('KartuPembantu', [row]);
-<<<<<<< HEAD
       if (a.pembantu === 'persediaan' && S.Gerai) S.Gerai.hitungBarang(ctx, [ent.id]);
-=======
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
       S.audit(ctx, 'tambah', 'KartuPembantu', row.id, { akun: kode, kartu: ent.nama, jenis: jenis, debit: d, kredit: k, keterangan: row.keterangan });
       return { id: row.id };
     }
@@ -226,37 +223,12 @@ var SIM = SIM || {};
       S.wajib(S.setelan(ctx, 'mode').koreksi === 'crud', 'Mode koreksi "Nonaktifkan + Koreksi": tambahkan baris koreksi, angka lama tidak dihapus.');
       S.Periode.cekTerbuka(ctx, r.tanggal); S.wajib(F.rapikan(p.alasan).length >= 5, 'Tuliskan alasan.', 'alasan');
       ctx.db.update('KartuPembantu', r.id, S.cap(ctx, { status: 'dihapus', keterangan: r.keterangan + ' [dihapus: ' + F.rapikan(p.alasan, 120) + ']' }));
-<<<<<<< HEAD
       if (S.Gerai && A.get(ctx, r.kode_akun) && A.get(ctx, r.kode_akun).pembantu === 'persediaan') S.Gerai.hitungBarang(ctx, [r.pembantu_id]);
-=======
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
       S.audit(ctx, 'hapus', 'KartuPembantu', r.id, { alasan: p.alasan });
       return { id: r.id };
     }
   });
-<<<<<<< HEAD
   /* master barang (barang.list, barang.simpan) ada di logika-usaha.js (Gerai) */
-=======
-  /* master barang untuk kartu persediaan (dipakai juga modul Gerai di Tahap 3) */
-  S.daftar('barang.list', {
-    roles: ['bendahara'], fn: function (ctx, p) {
-      var q = F.rapikan(p.q).toLowerCase();
-      return ctx.db.all('BarangGerai').filter(function (b) { return (p.semua || Number(b.aktif) === 1) && (!q || (b.nama + ' ' + b.kode).toLowerCase().indexOf(q) >= 0); })
-        .sort(function (a, b) { return a.nama < b.nama ? -1 : 1; }).map(function (b) { return { id: b.id, kode: b.kode, nama: b.nama, satuan: b.satuan, aktif: Number(b.aktif) === 1 }; });
-    }
-  });
-  S.daftar('barang.simpan', {
-    roles: ['bendahara'], tulis: true, fn: function (ctx, p) {
-      var nama = F.rapikan(p.nama, 80); S.wajib(nama.length >= 2, 'Nama barang wajib diisi.', 'nama');
-      var dup = ctx.db.all('BarangGerai').filter(function (b) { return b.nama.toLowerCase() === nama.toLowerCase() && b.id !== p.id; })[0];
-      S.wajib(!dup, 'Barang "' + nama + '" sudah ada.', 'nama');
-      if (p.id) { var ada = ctx.db.get('BarangGerai', p.id); S.wajib(ada, 'Barang tidak ditemukan.'); ctx.db.update('BarangGerai', ada.id, S.cap(ctx, { nama: nama, satuan: F.rapikan(p.satuan, 20), aktif: p.aktif === false ? 0 : 1 })); return { id: ada.id }; }
-      var row = S.cap(ctx, { id: S.id(ctx, 'G'), kode: S.Nomor.ambil(ctx, 'BRG', ctx.hariIni), nama: nama, satuan: F.rapikan(p.satuan, 20) || 'unit', harga_jual: 0, stok: 0, hpp_rata: 0, aktif: 1 }, true);
-      ctx.db.insert('BarangGerai', [row]); S.audit(ctx, 'tambah', 'BarangGerai', row.id, { nama: nama });
-      return { id: row.id, kode: row.kode, nama: row.nama };
-    }
-  });
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 
   /* ================= Rekonsiliasi (FR-8.4, 8.5) ================= */
   function penelusuran(ctx, r, kode, per) {

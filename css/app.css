@@ -115,10 +115,7 @@ select.inp { appearance: none; padding-right: 34px; background-image: linear-gra
 .fld.salah .galat { display: flex; gap: 5px; align-items: center; } .fld.salah .inp { border-color: var(--danger); box-shadow: 0 0 0 3px var(--danger-soft); }
 .segmen { display: inline-flex; padding: 3px; gap: 3px; background: var(--fill-subtle); border: 1px solid var(--border-color); border-radius: calc(var(--radius-btn) + 3px); max-width: 100%; overflow-x: auto; }
 .segmen button { border: 0; background: transparent; height: calc(var(--h-btn) - 8px); padding: 0 14px; border-radius: var(--radius-btn); font-weight: 600; font-size: .8125rem; color: var(--text-muted); cursor: pointer; white-space: nowrap; transition: background-color .2s, color .2s; }
-<<<<<<< HEAD
 .segmen.bungkus { flex-wrap: wrap; overflow: visible; }
-=======
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 .segmen button.aktif { background: var(--bg-surface); color: var(--text-primary); box-shadow: var(--shadow-1); }
 .saklar { position: relative; display: inline-flex; align-items: center; gap: 10px; cursor: pointer; user-select: none; }
 .saklar input { position: absolute; opacity: 0; width: 1px; height: 1px; }
@@ -538,7 +535,6 @@ button.peringatan-item { width: 100%; border: 0; background: transparent; text-a
 .kartu > .pad:not(.kartu-kepala) { padding: var(--pad); }
 .tabel tr.sorot-baris td { background: color-mix(in srgb, var(--warning, #b7791f) 7%, transparent); }
 .matriks td { height: 44px; }
-<<<<<<< HEAD
 
 /* ===================== Tahap 3: Unit Usaha, Kasir, SHU, Pajak ===================== */
 .grup-inp > .akhiran { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); font-size: .8125rem; pointer-events: none; }
@@ -613,5 +609,3 @@ button.peringatan-item { width: 100%; border: 0; background: transparent; text-a
 @media (max-width: 767px) { .inp.pilih-tahun { width: 100%; } .tabel-shu .inp-sel { width: 100%; } .kategori-pajak { flex-wrap: wrap; } .kategori-pajak > .tumbuh { flex: 1 1 calc(100% - 60px); min-width: 0; } }
 .sel-tumpuk { display: inline-flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 @media (min-width: 768px) { .sel-tumpuk { align-items: flex-start; } td.uang .sel-tumpuk { align-items: flex-end; } }
-=======
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b

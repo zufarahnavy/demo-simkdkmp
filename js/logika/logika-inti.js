@@ -29,36 +29,21 @@ var SIM = SIM || {};
     SaldoAkun: t(['id', 'kode_akun', 'periode', 'debit', 'kredit'], { angka: ['debit', 'kredit'], tanpaAudit: true }),
     Aset: t(['id', 'kode', 'nama_aset', 'tanggal', 'nilai', 'sumber_dana', 'kondisi', 'lokasi', 'keterangan', 'bukti_id', 'status', 'jumlah_unit', 'pemegang', 'hibah_id'], { angka: ['nilai'] }),
     Hibah: t(['id', 'sumber_hibah', 'tanggal', 'jenis', 'nilai', 'tujuan_akun', 'keterangan', 'bukti_id', 'no_bast', 'status', 'penanggung'], { angka: ['nilai'] }),
-<<<<<<< HEAD
     Pinjaman: t(['id', 'no_pinjaman', 'anggota_id', 'tanggal', 'jumlah', 'sumber_dana', 'tenor', 'jasa', 'keterangan', 'status', 'sisa_pokok', 'bukti_id', 'metode_jasa', 'tarif_jasa', 'jadwal', 'lunas_pada', 'request_id'], { angka: ['jumlah', 'tenor', 'jasa', 'sisa_pokok', 'tarif_jasa'] }),
     Angsuran: t(['id', 'pinjaman_id', 'ke', 'tanggal', 'pokok', 'jasa', 'keterangan', 'bukti_id', 'status', 'no_kwitansi', 'sumber_dana', 'sisa_pokok', 'request_id'], { angka: ['ke', 'pokok', 'jasa', 'sisa_pokok'] }),
     BarangGerai: t(['id', 'kode', 'nama', 'satuan', 'harga_jual', 'stok', 'hpp_rata', 'aktif', 'nilai', 'kategori', 'stok_min'], { angka: ['harga_jual', 'stok', 'hpp_rata', 'aktif', 'nilai', 'stok_min'] }),
     StokMutasi: t(['id', 'tanggal', 'barang_id', 'masuk', 'keluar', 'nilai', 'keterangan', 'ref_id', 'jenis', 'bukti_id', 'status', 'harga'], { angka: ['masuk', 'keluar', 'nilai', 'harga'] }),
     Penjualan: t(['id', 'tanggal', 'anggota_id', 'total', 'sumber_dana', 'keterangan', 'bukti_id', 'status', 'no_nota', 'jenis_pembeli', 'pembeli', 'hpp', 'bayar', 'request_id'], { angka: ['total', 'hpp', 'bayar'] }),
     PenjualanItem: t(['id', 'penjualan_id', 'barang_id', 'qty', 'harga', 'hpp', 'nama'], { angka: ['qty', 'harga', 'hpp'], tanpaAudit: true }),
-=======
-    Pinjaman: t(['id', 'no_pinjaman', 'anggota_id', 'tanggal', 'jumlah', 'sumber_dana', 'tenor', 'jasa', 'keterangan', 'status', 'sisa_pokok', 'bukti_id'], { angka: ['jumlah', 'tenor', 'jasa', 'sisa_pokok'] }),
-    Angsuran: t(['id', 'pinjaman_id', 'ke', 'tanggal', 'pokok', 'jasa', 'keterangan', 'bukti_id', 'status'], { angka: ['ke', 'pokok', 'jasa'] }),
-    BarangGerai: t(['id', 'kode', 'nama', 'satuan', 'harga_jual', 'stok', 'hpp_rata', 'aktif'], { angka: ['harga_jual', 'stok', 'hpp_rata', 'aktif'] }),
-    StokMutasi: t(['id', 'tanggal', 'barang_id', 'masuk', 'keluar', 'nilai', 'keterangan', 'ref_id'], { angka: ['masuk', 'keluar', 'nilai'] }),
-    Penjualan: t(['id', 'tanggal', 'anggota_id', 'total', 'sumber_dana', 'keterangan', 'bukti_id', 'status'], { angka: ['total'] }),
-    PenjualanItem: t(['id', 'penjualan_id', 'barang_id', 'qty', 'harga', 'hpp'], { angka: ['qty', 'harga', 'hpp'], tanpaAudit: true }),
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     Dokumen: t(['id', 'no_dokumen', 'jenis', 'ref_modul', 'ref_id', 'anggota_id', 'tanggal', 'nominal', 'kode_verifikasi', 'status'], { angka: ['nominal'] }),
     Nomor: t(['id', 'jenis', 'kunci_reset', 'terakhir'], { angka: ['terakhir'], tanpaAudit: true }),
     Periode: t(['tahun_buku', 'mulai', 'selesai', 'status', 'ditutup_oleh', 'ditutup_pada', 'alasan_buka'], { pk: 'tahun_buku' }),
     /* Buku pembantu manual (kartu kertas): saldo awal kartu, pencatatan kartu, dan baris koreksi — tidak menimpa angka lama (FR-8.3, 8.4) */
     KartuPembantu: t(['id', 'tanggal', 'kode_akun', 'pembantu_id', 'jenis', 'keterangan', 'debit', 'kredit', 'bukti_id', 'koreksi_dari', 'status'], { angka: ['debit', 'kredit'] }),
     Rekonsiliasi: t(['id', 'tanggal', 'kode_akun', 'saldo_bb', 'saldo_bp', 'selisih', 'status', 'bukti_koreksi_id', 'catatan'], { angka: ['saldo_bb', 'saldo_bp', 'selisih'] }),
-<<<<<<< HEAD
     SHU: t(['id', 'tahun_buku', 'versi', 'parameter', 'hasil', 'status', 'catatan', 'tanggal_rat'], { angka: ['versi'] }),
     SHUAnggota: t(['id', 'shu_id', 'anggota_id', 'jasa_modal', 'jasa_usaha', 'total', 'basis_modal', 'transaksi'], { angka: ['jasa_modal', 'jasa_usaha', 'total', 'basis_modal', 'transaksi'] }),
     Pajak: t(['id', 'jenis', 'periode', 'dasar', 'tarif', 'jumlah', 'no_bukti_potong', 'anggota_id', 'keterangan', 'status', 'tanggal_setor', 'ntpn', 'tanggal_lapor', 'bukti_id'], { angka: ['dasar', 'tarif', 'jumlah'] }),
-=======
-    SHU: t(['id', 'tahun_buku', 'versi', 'parameter', 'hasil', 'status'], { angka: ['versi'] }),
-    SHUAnggota: t(['id', 'shu_id', 'anggota_id', 'jasa_modal', 'jasa_usaha', 'total'], { angka: ['jasa_modal', 'jasa_usaha', 'total'] }),
-    Pajak: t(['id', 'jenis', 'periode', 'dasar', 'tarif', 'jumlah', 'no_bukti_potong', 'anggota_id', 'keterangan'], { angka: ['dasar', 'tarif', 'jumlah'] }),
->>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     CALK: t(['id', 'tahun_buku', 'bagian', 'isi']),
     AuditLog: t(['id', 'waktu', 'user_id', 'peran', 'aksi', 'tabel', 'target_id', 'detail', 'hasil'], { log: true, tanpaAudit: true })
   };
