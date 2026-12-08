@@ -55,6 +55,15 @@ self.addEventListener('fetch', function (e) {
     e.respondWith(fetch(req).catch(function () { return caches.match('index.html', { ignoreSearch: true }); }));
     return;
   }
+  /* js/config.js: selalu dari jaringan dulu — URL /exec bisa diisi/diganti kapan saja tanpa naik versi;
+     simpanan hanya cadangan saat offline (dulu cache dulu, sehingga config baru tidak terbaca) */
+  if (/\/js\/config\.js$/.test(url.pathname)) {
+    e.respondWith(fetch(url.pathname + url.search, { cache: 'no-store' }).then(function (r) {
+      if (r && r.ok) { var salin = r.clone(); caches.open(VERSI).then(function (c) { c.put(req, salin); }); }
+      return r;
+    }).catch(function () { return caches.match(req, { ignoreSearch: true }); }));
+    return;
+  }
   /* aset statis berversi (?v=): cache dulu, simpan bila belum ada */
   e.respondWith(caches.match(req).then(function (ada) {
     return ada || fetch(req).then(function (r) {
