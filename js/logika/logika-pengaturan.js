@@ -10,7 +10,10 @@ var SIM = SIM || {};
   'use strict';
   var F = S.F, galat = S.galat, B = ['bendahara'];
 
+<<<<<<< HEAD
   function desimal(v, min, maks, nama, kolom) { var n = Number(String(v == null ? '' : v).replace(',', '.')); if (!isFinite(n) || n < min || n > maks) { var f = null; if (kolom) { f = {}; f[kolom] = 'Isi ' + min + '–' + maks; } throw galat('VALIDATION', nama + ' harus angka ' + String(min).replace('.', ',') + '–' + String(maks).replace('.', ',') + '.', f); } return Math.round(n * 100) / 100; }
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   function angka(v, min, maks, nama) { var n = Number(v); if (!isFinite(n) || n < min || n > maks || Math.round(n) !== n) throw galat('VALIDATION', nama + ' harus bilangan bulat ' + min + '–' + maks + '.'); return n; }
   var VALID = {
     profil: function (v, lama) {
@@ -43,6 +46,7 @@ var SIM = SIM || {};
     keamanan: function (v) { return { kunci_gagal: angka(v.kunci_gagal, 3, 10, 'Batas gagal login'), kunci_menit: angka(v.kunci_menit, 5, 120, 'Lama kunci'), sesi_jam: angka(v.sesi_jam, 1, 24, 'Masa sesi'), sesi_idle_menit: angka(v.sesi_idle_menit, 5, 120, 'Batas tidak aktif'), ktp_maks_mb: angka(v.ktp_maks_mb, 1, 10, 'Batas foto KTP') }; },
     hak_pengurus: function (v) { return { dashboard: !!v.dashboard, anggota: !!v.anggota, ktp: !!v.ktp, laporan: !!v.laporan }; },
     dokumen: function (v) { return { struk_lebar: [58, 80].indexOf(Number(v.struk_lebar)) >= 0 ? Number(v.struk_lebar) : 80 }; },
+<<<<<<< HEAD
     usaha: function (v, lama) {
       var o = Object.assign({}, lama);
       if (v.jasa_metode !== undefined) { S.wajib(['flat', 'menurun', 'manual'].indexOf(v.jasa_metode) >= 0, 'Metode jasa pinjaman tidak dikenal.', 'jasa_metode'); o.jasa_metode = v.jasa_metode; }
@@ -88,6 +92,8 @@ var SIM = SIM || {};
       o.kategori = lama.kategori || {}; o.koreksi = lama.koreksi || {};   // diubah lewat halaman Pajak (beralasan, tercatat)
       return o;
     },
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     laporan: function (v, lama) {
       var pct = Number(String(v.penyisihan_pct == null ? lama.penyisihan_pct : v.penyisihan_pct).replace(',', '.'));
       S.wajib(pct >= 0 && pct <= 100, 'Persentase penyisihan 0–100%.', 'penyisihan_pct');
@@ -111,7 +117,10 @@ var SIM = SIM || {};
       S.simpanSetelan(ctx, k, baru);
       S.audit(ctx, 'ubah_setelan', 'Pengaturan', k, { sebelum: lama, sesudah: baru });
       if (k === 'simpanan' && Number(lama.wajib) !== Number(baru.wajib) && S.Simpanan) S.Simpanan.hitungUlangSaldo(ctx, null);
+<<<<<<< HEAD
       if (k === 'usaha' && baru.gerai_umum) S.Akun.pastikan(ctx, '4130');
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
       return baru;
     }
   });

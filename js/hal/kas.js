@@ -11,7 +11,11 @@
   var KELOMPOK = { umum: 'Umum', penyesuaian: 'Penyesuaian', penutup: 'Penutup', koreksi: 'Koreksi', saldo_awal: 'Saldo awal' };
   /* ---------- rincian buku pembantu (piutang per peminjam / persediaan per barang) ---------- */
   var barangCache = null;
+<<<<<<< HEAD
   function daftarBarang(segar) { if (!barangCache || segar) barangCache = Q('barang.list', { ringkas: true }, { paksa: !!segar }); return barangCache; }
+=======
+  function daftarBarang(segar) { if (!barangCache || segar) barangCache = Q('barang.list', {}, { paksa: !!segar }); return barangCache; }
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   function jenisPembantu(coa, kode) { var a = coa.filter(function (x) { return x.kode === kode; })[0]; return a && (a.pembantu === 'piutang' || a.pembantu === 'persediaan') ? a.pembantu : ''; }
   /* pasang pemilih rincian di dalam wadah; simpan id pilihan di wadah.dataset.ref */
   function pasangRincian(wadah, jenis, awal) {

@@ -138,7 +138,11 @@
     });
     var f = m.el.querySelector('form');
     if (!o.entitas && piutang) X.pemilihAnggota(m.el.querySelector('[data-pilih]'), { aktif: false, saatPilih: function (a) { pilihId = a.id; } });
+<<<<<<< HEAD
     if (!o.entitas && !piutang) Q('barang.list', { ringkas: true }).then(function (bs) { m.el.querySelector('[data-barang]').innerHTML = '<option value="">Pilih barang…</option>' + bs.map(function (b) { return '<option value="' + e(b.id) + '">' + e(b.nama + (b.satuan ? ' (' + b.satuan + ')' : '')) + '</option>'; }).join(''); }).catch(UI.galat);
+=======
+    if (!o.entitas && !piutang) Q('barang.list', {}).then(function (bs) { m.el.querySelector('[data-barang]').innerHTML = '<option value="">Pilih barang…</option>' + bs.map(function (b) { return '<option value="' + e(b.id) + '">' + e(b.nama + (b.satuan ? ' (' + b.satuan + ')' : '')) + '</option>'; }).join(''); }).catch(UI.galat);
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     return new Promise(function (selesai) {
       m.aksi({
         simpan: function (btn) {

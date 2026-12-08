@@ -6,6 +6,7 @@
 (function (W, D) {
   'use strict';
   var F = SIM.F, e = X.e, ik = X.ik, UI = MR.UI, R = MR.Router;
+<<<<<<< HEAD
   var TAB = [['profil', 'Profil Koperasi', 'building-2'], ['simpanan', 'Simpanan & Tahun Buku', 'piggy-bank'], ['mode', 'Mode & Penomoran', 'list-ordered'], ['keamanan', 'Login & Keamanan', 'shield-check'], ['usaha', 'Unit Usaha', 'store'], ['shu-pajak', 'SHU & Pajak', 'percent'], ['akun', 'Bagan Akun', 'book-open'], ['sistem', 'Sistem', 'server']];
   var PERAN_POS = [['cadangan', 'Cadangan (tidak dibagi)'], ['jasa_modal', 'Jasa modal → anggota'], ['jasa_usaha', 'Jasa usaha → anggota'], ['lain', 'Dana lain (tidak dibagi)']];
   function barisPos(x) {
@@ -15,6 +16,9 @@
       '<td data-l="Keterangan"><input class="inp" data-k="ket" value="' + e(x.ket || '') + '" maxlength="120" aria-label="Keterangan"></td><td class="aksi-m" style="width:1%"><button type="button" class="btn ikon kecil hantu" data-a="hapusPos" aria-label="Hapus pos">' + ik('x') + '</button></td></tr>';
   }
   function dsm(v) { return String(v == null ? '' : v).replace('.', ','); }
+=======
+  var TAB = [['profil', 'Profil Koperasi', 'building-2'], ['simpanan', 'Simpanan & Tahun Buku', 'piggy-bank'], ['mode', 'Mode & Penomoran', 'list-ordered'], ['keamanan', 'Login & Keamanan', 'shield-check'], ['akun', 'Bagan Akun', 'book-open'], ['sistem', 'Sistem', 'server']];
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 
   function segarkanBoot() { return Q('auth.boot', {}, { paksa: true }).then(function (b) { Sesi.terapkanBoot(b); if (Shell.terpasang) Shell.pasang(b); Shell.aktifkan(R.sekarang, R.def('pengaturan')); }).catch(function () { }); }
   function simpan(btn, kelompok, nilai, form, sesudah) {
@@ -75,6 +79,7 @@
             X.fld('sesi_jam', 'Masa sesi (jam)', X.inp('sesi_jam', k.sesi_jam, { type: 'number', attr: ' min="1" max="24"' }), { l: 'l3' }) + X.fld('sesi_idle_menit', 'Keluar otomatis bila diam (menit)', X.inp('sesi_idle_menit', k.sesi_idle_menit, { type: 'number', attr: ' min="5" max="120"' }), { l: 'l3' }) +
             X.fld('ktp_maks_mb', 'Batas foto KTP (MB)', X.inp('ktp_maks_mb', k.ktp_maks_mb, { type: 'number', attr: ' min="1" max="10"' }), { l: 'l3' }) +
             '<div class="fld"><button type="button" class="btn kecil primer" data-a="simpanKeamanan" style="align-self:flex-start">Simpan</button></div></form>' +
+<<<<<<< HEAD
             '<hr class="garis"><h3 style="margin-bottom:10px">Hak akses Pengurus (hanya baca)</h3>' + [['dashboard', 'Beranda & ringkasan keuangan'], ['anggota', 'Daftar anggota'], ['ktp', 'Galeri & foto KTP (dicatat audit)'], ['laporan', 'Laporan keuangan, likuiditas, SHU & pajak']].map(function (o) { return '<div style="margin-bottom:10px">' + X.saklar('hak_' + o[0], h[o[0]], o[1]) + '</div>'; }).join('') +
             '<button type="button" class="btn kecil primer" data-a="simpanHak">Simpan hak akses</button>' +
             '</div></div>';
@@ -114,11 +119,17 @@
             X.fld('tgl_setor', 'Batas setor (tanggal bulan berikutnya)', X.inp('tgl_setor', pj.tgl_setor, { type: 'number', attr: ' min="1" max="28"' }), { l: 'l2' }) + X.fld('tgl_lapor', 'Batas lapor (tanggal bulan berikutnya)', X.inp('tgl_lapor', pj.tgl_lapor, { type: 'number', attr: ' min="1" max="28"' }), { l: 'l2' }) +
             X.fld('spt_tahunan', 'Batas SPT Tahunan (BB-HH tahun berikutnya)', X.inp('spt_tahunan', pj.spt_tahunan, { attr: ' maxlength="5"', ph: '04-30' }), { l: 'l2' }) +
             '<div class="fld"><button type="button" class="btn primer" data-a="simpanPajak" style="align-self:flex-start">' + ik('check') + 'Simpan pengaturan pajak</button></div></form>';
+=======
+            '<hr class="garis"><h3 style="margin-bottom:10px">Hak akses Pengurus (hanya baca)</h3>' + [['dashboard', 'Beranda & ringkasan keuangan'], ['anggota', 'Daftar anggota'], ['ktp', 'Galeri & foto KTP (dicatat audit)'], ['laporan', 'Laporan keuangan (Tahap 2)']].map(function (o) { return '<div style="margin-bottom:10px">' + X.saklar('hak_' + o[0], h[o[0]], o[1]) + '</div>'; }).join('') +
+            '<button type="button" class="btn kecil primer" data-a="simpanHak">Simpan hak akses</button>' +
+            '<hr class="garis"><h3 style="margin-bottom:10px">Struk thermal</h3>' + X.segmenNilai('struk_lebar', [['58', '58 mm'], ['80', '80 mm']], String(s.dokumen.struk_lebar)) + '<button type="button" class="btn kecil" data-a="simpanStruk" style="margin-left:8px">Simpan</button></div></div>';
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
         }
         if (tab === 'sistem') isi = '<div data-sistem><div class="kerangka" style="height:180px"></div></div>';
         if (tab === 'akun') isi = '<div data-coa><div class="kerangka" style="height:240px"></div></div>';
         ctx.el.innerHTML = kepala + '<div class="kartu pad masuk-2">' + isi + '</div>';
         var f = ctx.el.querySelector('[data-f]');
+<<<<<<< HEAD
         if (tab === 'usaha') {
           var contohJasa = function () {
             var v = X.baca(f), t = Number(String(v.jasa_tarif).replace(',', '.')) || 0, jd = F.jadwalAngsuran(1000000, 10, v.jasa_metode, t, X.hariIni());
@@ -130,6 +141,8 @@
           var totalPos = function () { var t = 0; MR.qsa('[data-pos-tabel] [data-k=persen]', ctx.el).forEach(function (i) { t += Number(i.value.replace(',', '.')) || 0; }); t = Math.round(t * 100) / 100; var el = ctx.el.querySelector('[data-total-pos]'); el.textContent = 'Jumlah ' + String(t).replace('.', ',') + '%'; el.className = 'kecil ' + (t === 100 ? 'nilai-masuk' : 'nilai-keluar'); };
           ctx.on('input', '[data-pos-tabel] [data-k=persen]', totalPos); totalPos();
         }
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 
         if (tab === 'mode') ctx.on('input', '[data-pola]', function (i) { i.closest('tr').querySelector('[data-contoh]').textContent = /\{N\d\}/.test(i.value) ? F.nomor(i.value, 7, X.hariIni()) : 'harus memuat {N3}/{N4}'; });
         if (tab === 'sistem') Q('sistem.info', {}, { paksa: true }).then(function (si) {
@@ -183,6 +196,7 @@
           simpanLogin: function (b) { simpan(b, 'login', { identitas: MR.qsa('[data-idn]:checked', ctx.el).map(function (c) { return c.value; }) }, null, function () { TemaApp.segarkan(); }); },
           simpanKeamanan: function (b) { simpan(b, 'keamanan', X.baca(f), f); },
           simpanHak: function (b) { var v = X.baca(ctx.el); simpan(b, 'hak_pengurus', { dashboard: v.hak_dashboard, anggota: v.hak_anggota, ktp: v.hak_ktp, laporan: v.hak_laporan }); },
+<<<<<<< HEAD
           simpanUsaha: function (b) {
             var v = X.baca(f);
             UI.kerja(b, function () { return T('setelan.simpan', { kelompok: 'usaha', nilai: { jasa_metode: v.jasa_metode, jasa_tarif: v.jasa_tarif, tenor_maks: v.tenor_maks, plafon: v.plafon, gerai_umum: v.gerai_umum, struk_kaki: v.struk_kaki, bunga_aktif: v.bunga_aktif, bunga_tarif: v.bunga_tarif, bunga_basis: v.bunga_basis } })
@@ -196,6 +210,9 @@
             simpan(b, 'shu', { dasar: v.dasar, modal_jenis: MR.qsa('[data-modal]:checked', ctx.el).map(function (c) { return c.value; }), usaha_belanja: v.usaha_belanja, usaha_jasa: v.usaha_jasa, pos: pos }, f);
           },
           simpanPajak: function (b) { var fp = ctx.el.querySelector('[data-f-pajak]'); simpan(b, 'pajak', X.baca(fp), fp); },
+=======
+          simpanStruk: function (b) { simpan(b, 'dokumen', { struk_lebar: Number(X.baca(ctx.el).struk_lebar) }); },
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
           simpanGoogle: function (b) {
             var i = ctx.el.querySelector('[data-gcid]'), v = i.value.trim(); if (!v) return UI.toast('Tempel Client ID terlebih dahulu.', 'warn');
             UI.kerja(b, function () { return T('setelan.googleClientId', { nilai: v }); }).then(function () { i.value = ''; UI.toast('Client ID tersimpan di Script Properties.', 'ok'); TemaApp.segarkan(); R.muatUlang(); }).catch(function () { });
@@ -284,9 +301,12 @@
     ['git-branch', 'Salah catat? Koreksi', ['Mode "Nonaktifkan + Koreksi": buka bukti di Jurnal → Nonaktifkan (dibuat jurnal pembalik) atau Buat jurnal koreksi.', 'Salah nominal setoran: Simpanan → ⋯ → Koreksi nominal.', 'Mode CRUD penuh (Pengaturan → Mode) mengizinkan Ubah/Hapus selama periode terbuka.', 'Setiap perubahan tercatat di Audit Log.']],
     ['file-text', 'Dokumen & verifikasi QR', ['Pratinjau Dokumen menampilkan kwitansi, bukti, dan kartu simpanan persis seperti tercetak.', 'Cetak → pilih printer atau "Simpan sebagai PDF".', 'QR di dokumen membuka halaman verifikasi publik tanpa data pribadi.', 'Dokumen yang dibatalkan otomatis bertanda DIBATALKAN.']],
     ['shield-check', 'Keamanan akun', ['PIN 6 angka; hindari 123456 atau tanggal lahir.', 'Salah PIN 5× → akun terkunci 15 menit (Bendahara dapat membuka kunci).', 'Sesi berakhir otomatis setelah 30 menit tidak aktif.', 'Foto KTP hanya dibuka lewat server dan setiap pembukaan dicatat.']],
+<<<<<<< HEAD
     ['hand-coins', 'Simpan pinjam', ['Unit Usaha → Simpan Pinjam → Pencairan Baru: pilih anggota, jumlah, jangka waktu; jadwal angsuran langsung tampil dan bisa disunting.', 'Uang keluar dari Kas/Bank (BKK) dan tanda terima siap dicetak.', 'Saat anggota membayar, buka pinjamannya → Terima Angsuran; kwitansi berisi sisa pinjaman.', 'Tab "Jatuh tempo & tunggakan" menampilkan siapa yang harus ditagih.']],
     ['store', 'Kasir gerai', ['Unit Usaha → Gerai & Kasir: cari barang (ketik nama/kode atau pindai barcode), atur jumlah.', 'Pilih anggota pembeli (atau Umum bila diizinkan), Tunai/Transfer, isi uang dibayar.', 'Simpan → struk tampil; cetak lewat dialog cetak, printer Bluetooth, RawBT, atau kirim WhatsApp.', 'HPP & stok dihitung otomatis; pembelian stok dicatat di tab Pembelian.']],
     ['percent', 'Pajak & SHU', ['Laporan → Pajak: kategori PPh final/umum, PPh per bulan, batas setor/lapor; catat NTPN setelah setor.', 'Laporan → Pembagian SHU: SHU dibagi ke pos sesuai AD/ART, lalu ke anggota (jasa modal & jasa usaha).', 'Simpan sebagai usulan untuk RAT, lalu Tetapkan setelah rapat; perubahan membuat versi baru.', 'Persentase pos dan tarif pajak diatur di Pengaturan → SHU & Pajak.']],
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     ['scale', 'Mulai pembukuan', ['Pengaturan → Saldo Awal: isi tanggal mulai & neraca pembuka (harus seimbang).', 'Isi saldo simpanan tiap anggota — total harus cocok dengan akun pembantu.', 'Setelah ada transaksi, tanggal mulai terkunci.', 'Cek rekonsiliasi di Saldo Awal dan Peringatan di Beranda.']]
   ];
   R.daftar('bantuan', {
@@ -294,10 +314,21 @@
     render: function (ctx) {
       var bend = Sesi.me.role === 'bendahara';
       ctx.el.innerHTML = X.kepala('Bantuan', 'Panduan singkat penggunaan SIM Pembukuan KDKMP.') +
+<<<<<<< HEAD
         '<div class="grid g3 masuk-2">' + (bend ? PANDUAN : PANDUAN.slice(3, 5).concat([PANDUAN[7]])).map(function (p) { return '<div class="kartu pad"><span class="ikon-kotak">' + ik(p[0]) + '</span><h2 style="margin:12px 0 10px">' + e(p[1]) + '</h2><ol class="kecil redup" style="padding-left:18px;margin:0;line-height:1.7">' + p[2].map(function (l) { return '<li>' + e(l) + '</li>'; }).join('') + '</ol></div>'; }).join('') + '</div>' +
         '<div class="kartu pad masuk-3" style="margin-top:var(--celah)"><h2 style="margin-bottom:12px">Pintasan keyboard</h2><dl class="daftar-def"><dt><kbd class="petunjuk">Ctrl K</kbd></dt><dd>Cari anggota / nomor bukti</dd><dt><kbd class="petunjuk">/</kbd></dt><dd>Fokus ke kolom cari di halaman</dd><dt><kbd class="petunjuk">N</kbd></dt><dd>Tambah data di halaman aktif (Setor, Tambah Anggota, Buat Jurnal)</dd><dt><kbd class="petunjuk">Esc</kbd></dt><dd>Tutup jendela/laci</dd></dl>' +
         '<hr class="garis"><p class="mini redup">SIM KDKMP v' + e(SIM.VERSI) + ' · ' + (W.MODE_DEMO ? 'mode demo' : 'terhubung ke server') + ' · Tahap 3 lengkap: simpanan, kas & jurnal, buku besar & pembantu, aset & hibah, laporan keuangan, likuiditas, tutup buku, simpan pinjam, gerai & kasir, pajak, dan pembagian SHU.</p></div>';
     }
   });
 
+=======
+        '<div class="grid g3 masuk-2">' + (bend ? PANDUAN : PANDUAN.slice(3, 5)).map(function (p) { return '<div class="kartu pad"><span class="ikon-kotak">' + ik(p[0]) + '</span><h2 style="margin:12px 0 10px">' + e(p[1]) + '</h2><ol class="kecil redup" style="padding-left:18px;margin:0;line-height:1.7">' + p[2].map(function (l) { return '<li>' + e(l) + '</li>'; }).join('') + '</ol></div>'; }).join('') + '</div>' +
+        '<div class="kartu pad masuk-3" style="margin-top:var(--celah)"><h2 style="margin-bottom:12px">Pintasan keyboard</h2><dl class="daftar-def"><dt><kbd class="petunjuk">Ctrl K</kbd></dt><dd>Cari anggota / nomor bukti</dd><dt><kbd class="petunjuk">/</kbd></dt><dd>Fokus ke kolom cari di halaman</dd><dt><kbd class="petunjuk">N</kbd></dt><dd>Tambah data di halaman aktif (Setor, Tambah Anggota, Buat Jurnal)</dd><dt><kbd class="petunjuk">Esc</kbd></dt><dd>Tutup jendela/laci</dd></dl>' +
+        '<hr class="garis"><p class="mini redup">SIM KDKMP v' + e(SIM.VERSI) + ' · ' + (W.MODE_DEMO ? 'mode demo' : 'terhubung ke server') + ' · Tahap 2: buku besar, buku pembantu & rekonsiliasi, aset & hibah, laporan keuangan, likuiditas, tutup buku. SHU, pajak & unit usaha menyusul di Tahap 3.</p></div>';
+    }
+  });
+
+  /* ---------- modul tahap lanjut (struktur data sudah ada) ---------- */
+  R.daftar('usaha', { judul: 'Unit Usaha', peran: ['bendahara'], render: function (ctx) { ctx.el.innerHTML = X.tahap('Unit Usaha', 3, ['Simpan pinjam: pencairan, angsuran, jadwal & tunggakan', 'Gerai sembako: stok, penjualan, struk thermal', 'Pembagian SHU per anggota', 'Pajak & bukti potong bunga simpanan']); } });
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 })(window, document);

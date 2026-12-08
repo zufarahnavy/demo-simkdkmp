@@ -5,7 +5,11 @@
  * Tanpa DOM, tanpa layanan GAS. Disalin ke backend sebagai Bersama_Format.gs.
  * ===================================================================== */
 var SIM = SIM || {};
+<<<<<<< HEAD
 SIM.VERSI = '1.2.0';
+=======
+SIM.VERSI = '1.1.0';
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 /* Modul didaftarkan lalu dijalankan berurutan prioritas saat SIM.siapkan() dipanggil, sehingga urutan
  * berkas di proyek Apps Script (atau urutan <script>) tidak berpengaruh. Aman dipanggil berkali-kali. */
 SIM.siapkan = SIM.siapkan || function () {
@@ -71,6 +75,7 @@ SIM.siapkan = SIM.siapkan || function () {
     selisihBulan: function (a, b) { var x = /^(\d{4})-(\d{2})/.exec(a), y = /^(\d{4})-(\d{2})/.exec(b); return ((+y[1]) * 12 + (+y[2])) - ((+x[1]) * 12 + (+x[2])); },
     romawi: function (bulan) { return ROMAWI[(Number(bulan) || 1) - 1]; },
     tambahHari: function (iso, n) { var p = F.pecah(iso); var d = new Date(Date.UTC(p.y, p.m - 1, p.d + n)); return d.toISOString().slice(0, 10); },
+<<<<<<< HEAD
     /* tanggal + n bulan pada tanggal yang sama (dipangkas ke akhir bulan: 31 Jan + 1 → 28/29 Feb) */
     tambahBulanTgl: function (iso, n) {
       var p = F.pecah(iso), t = p.y * 12 + (p.m - 1) + n, y = Math.floor(t / 12), m = t % 12 + 1, akhir = new Date(Date.UTC(y, m, 0)).getUTCDate(), d = Math.min(p.d, akhir);
@@ -88,6 +93,8 @@ SIM.siapkan = SIM.siapkan || function () {
       }
       return out;
     },
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 
     /* ---------- teks ---------- */
     esc: function (s) { return s == null ? '' : String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); },
@@ -155,7 +162,11 @@ SIM.siapkan = SIM.siapkan || function () {
       BKK: { pola: 'BKK-{N3}', reset: 'berlanjut' }, BM: { pola: 'BM-{N3}', reset: 'berlanjut' },
       SA: { pola: 'SA-{N3}', reset: 'berlanjut' }, BAST: { pola: 'BAST/{TAHUN}/{N3}', reset: 'tahunan' },
       BP: { pola: 'BP/{TAHUN}/{N4}', reset: 'tahunan' }, ANG: { pola: 'KDKMP-{N4}', reset: 'berlanjut' },
+<<<<<<< HEAD
       INV: { pola: 'INV-{N3}', reset: 'berlanjut' }, PJM: { pola: 'PJM-{TAHUN}-{N3}', reset: 'tahunan' }, BRG: { pola: 'BRG-{N3}', reset: 'berlanjut' }
+=======
+      INV: { pola: 'INV-{N3}', reset: 'berlanjut' }
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     },
     login: { identitas: ['no_anggota'] },
     keamanan: { kunci_gagal: 5, kunci_menit: 15, sesi_jam: 8, sesi_idle_menit: 30, ktp_maks_mb: 5 },
@@ -167,6 +178,7 @@ SIM.siapkan = SIM.siapkan || function () {
     /* Likuiditas (5.10): batas rasio LKP (belum diverifikasi), saldo kas minimum ditetapkan Pengurus */
     likuiditas: { batas_cash: 21, batas_current: 125, batas_quick: 100, saldo_kas_minimum: null, kewajiban_manual: [],
       kebijakan_minimum: '', dasar: '', dokumen_pendukung: '', kebijakan_cadangan: '', kebijakan_penghimpunan: '', kebijakan_penempatan: '',
+<<<<<<< HEAD
       ringkasan: '', evaluasi: '', usulan: '' },
     /* Unit Usaha (5.13): metode & tarif jasa pinjaman diatur Admin (O4); penjualan umum opsional (O1); bunga sukarela nonaktif awal (FR-13.4) */
     usaha: { jasa_metode: 'flat', jasa_tarif: 0, tenor_maks: 36, plafon: 0, gerai_umum: false, struk_kaki: 'Terima kasih telah berbelanja di gerai koperasi.',
@@ -189,6 +201,11 @@ SIM.siapkan = SIM.siapkan || function () {
     '2130': ['Utang Pajak', 'liabilitas', 'K', { lancar: 1, kelompok_arus_kas: 'operasi', usulan: 1 }]
   };
   S.NAMA_NOMOR = { KWT: 'Kwitansi', BKM: 'Bukti Kas Masuk', BKK: 'Bukti Kas Keluar', BM: 'Bukti Memorial', SA: 'Saldo Awal', BAST: 'BAST Hibah', BP: 'Bukti Potong', ANG: 'Nomor Anggota', INV: 'Kode Aset Inventaris', PJM: 'Nomor Pinjaman', BRG: 'Kode Barang Gerai' };
+=======
+      ringkasan: '', evaluasi: '', usulan: '' }
+  };
+  S.NAMA_NOMOR = { KWT: 'Kwitansi', BKM: 'Bukti Kas Masuk', BKK: 'Bukti Kas Keluar', BM: 'Bukti Memorial', SA: 'Saldo Awal', BAST: 'BAST Hibah', BP: 'Bukti Potong', ANG: 'Nomor Anggota', INV: 'Kode Aset Inventaris' };
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
 
   /* ---------- peran & menu bawaan (7.6). Pengaturan menu hanya mengubah tampilan (FR-19.7) ---------- */
   S.PERAN = { bendahara: 'Bendahara', pengurus: 'Pengurus', anggota: 'Anggota' };
@@ -199,8 +216,13 @@ SIM.siapkan = SIM.siapkan || function () {
     { id: 'kas', label: 'Kas & Bank', ikon: 'wallet', grup: 'utama', peran: ['bendahara'] },
     { id: 'aset', label: 'Aset & Hibah', ikon: 'archive', grup: 'utama', peran: ['bendahara'], anak: [['aset', 'Buku Aset'], ['aset?tab=hibah', 'Buku Hibah']] },
     { id: 'jurnal', label: 'Jurnal & Buku', ikon: 'book-open', grup: 'utama', peran: ['bendahara'], anak: [['jurnal', 'Daftar Bukti'], ['jurnal?baru=1', 'Jurnal Umum'], ['buku-besar', 'Buku Besar'], ['neraca-saldo', 'Neraca Saldo'], ['buku-pembantu', 'Buku Pembantu'], ['rekonsiliasi', 'Rekonsiliasi']] },
+<<<<<<< HEAD
     { id: 'laporan', label: 'Laporan', ikon: 'chart-column', grup: 'utama', peran: ['bendahara', 'pengurus'], anak: [['laporan', 'Laporan Keuangan'], ['penyesuaian', 'Penyesuaian & Neraca Lajur', ['bendahara']], ['likuiditas', 'Likuiditas'], ['shu', 'Pembagian SHU'], ['pajak', 'Pajak'], ['tutup-buku', 'Tutup Buku', ['bendahara']]] },
     { id: 'usaha', label: 'Unit Usaha', ikon: 'store', grup: 'utama', peran: ['bendahara'], anak: [['pinjaman', 'Simpan Pinjam'], ['gerai', 'Gerai & Kasir'], ['gerai?tab=barang', 'Barang & Stok']] },
+=======
+    { id: 'laporan', label: 'Laporan', ikon: 'chart-column', grup: 'utama', peran: ['bendahara', 'pengurus'], anak: [['laporan', 'Laporan Keuangan'], ['penyesuaian', 'Penyesuaian & Neraca Lajur', ['bendahara']], ['likuiditas', 'Likuiditas'], ['tutup-buku', 'Tutup Buku', ['bendahara']]] },
+    { id: 'usaha', label: 'Unit Usaha', ikon: 'store', grup: 'utama', peran: ['bendahara'], tahap: 3 },
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     { id: 'dokumen', label: 'Dokumen', ikon: 'file-text', grup: 'utama', peran: ['bendahara', 'pengurus'] },
     { id: 'pengaturan', label: 'Pengaturan', ikon: 'settings', grup: 'lainnya', peran: ['bendahara'], wajib: true, anak: [['pengaturan', 'Pengaturan Umum'], ['tema', 'Tampilan & Tema'], ['pengguna', 'Pengguna & Akses'], ['saldo-awal', 'Saldo Awal']] },
     { id: 'audit', label: 'Audit Log', ikon: 'history', grup: 'lainnya', peran: ['bendahara'] },

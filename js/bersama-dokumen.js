@@ -31,6 +31,7 @@ var SIM = SIM || {};
     lap_lajur: { nama: 'Neraca Lajur', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
     lap_neraca_saldo: { nama: 'Neraca Saldo', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
     lap_likuiditas: { nama: 'Laporan Likuiditas kepada Pengurus', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
+<<<<<<< HEAD
     pencairan: { nama: 'Tanda Terima Pencairan Pinjaman', grup: 'Unit Usaha', ukuran: 'A5', nyata: true },
     angsuran: { nama: 'Kwitansi Angsuran Pinjaman', grup: 'Unit Usaha', ukuran: 'A5', nyata: true },
     struk: { nama: 'Nota / Struk Penjualan Gerai', grup: 'Unit Usaha', ukuran: 'struk', nyata: true },
@@ -39,6 +40,14 @@ var SIM = SIM || {};
     lap_pajak: { nama: 'Laporan Kewajiban Pajak kepada Atasan', grup: 'SHU & Pajak', ukuran: 'A4', nyata: true, laporan: true }
   };
   D.LAPORAN = [];
+=======
+    pencairan: { nama: 'Tanda Terima Pencairan Pinjaman', grup: 'Unit Usaha', ukuran: 'A5', tahap: 3 },
+    angsuran: { nama: 'Kwitansi Angsuran Pinjaman', grup: 'Unit Usaha', ukuran: 'A5', tahap: 3 },
+    struk: { nama: 'Nota / Struk Penjualan Gerai', grup: 'Unit Usaha', ukuran: 'struk', tahap: 3 },
+    bukti_potong: { nama: 'Bukti Potong Bunga Simpanan', grup: 'Pajak', ukuran: 'A5', tahap: 3 }
+  };
+  D.LAPORAN = [['shu', 'Usulan Pembagian SHU'], ['pajak', 'Kewajiban Pajak']];   // Tahap 3
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   D.PERINGATAN_UJI = 'PERINGATAN: ada uji keterkaitan antarlaporan yang belum cocok. Periksa sebelum laporan disahkan.';
   D.UKURAN = { A4: { lebar: 210, tinggi: 297, margin: 14 }, A5: { lebar: 148, tinggi: 210, margin: 10 }, struk: { lebar: 80, tinggi: 0, margin: 4 } };
   D.JENIS_SIMPANAN = { pokok: 'Simpanan Pokok', wajib: 'Simpanan Wajib', sukarela: 'Simpanan Sukarela' };
@@ -107,6 +116,7 @@ var SIM = SIM || {};
         ttd: ttd3(profil, { peran: 'Pemegang aset', nama: d.pemegang }), status: d.status || 'sah', verifikasi: d.kode_verifikasi };
     },
     pencairan: function (d, profil) {
+<<<<<<< HEAD
       return { judul: 'TANDA TERIMA PENCAIRAN PINJAMAN', nomor: d.no_pinjaman, tanggal: d.tanggal,
         meta: [['Peminjam', d.anggota.nama + '  (' + d.anggota.no_anggota + ')'], ['Jangka waktu', d.tenor + ' bulan'], ['Jasa pinjaman', d.jasa], ['Diterima dari', D.SUMBER[d.sumber_dana] || '-'], ['No. bukti jurnal', d.no_bukti || '-']].concat(d.keterangan ? [['Keperluan', d.keterangan]] : []),
         tabel: { kecil: true, kolom: [{ l: 'Ke' }, { l: 'Jatuh tempo' }, { l: 'Pokok', uang: 1 }, { l: 'Jasa', uang: 1 }, { l: 'Angsuran', uang: 1 }], baris: d.jadwal.map(function (j) { return [j.ke, F.tanggal(j.tanggal), j.pokok, j.jasa, j.pokok + j.jasa]; }),
@@ -133,6 +143,32 @@ var SIM = SIM || {};
         catatan: d.pajak ? 'Bunga melebihi ' + F.rupiah(d.batas || 240000) + ' per bulan sehingga tarif ' + String(d.tarif).replace('.', ',') + '% dikenakan atas seluruh bunga bulan ini.' : 'Bunga tidak melebihi ' + F.rupiah(d.batas || 240000) + ' per bulan, sehingga tarif 0%. Bukti potong tetap diterbitkan.', jumlah: d.pajak,
         ttd: [{ peran: 'Pemotong, ' + (profil.ttd_pembuat_jabatan || 'Bendahara'), nama: profil.ttd_pembuat }, { peran: 'Anggota', nama: d.anggota.nama }, { peran: 'Mengetahui, ' + (profil.ttd_pengurus_jabatan || 'Ketua'), nama: profil.ttd_pengurus }],
         status: d.status || 'sah', verifikasi: d.kode_verifikasi };
+=======
+      return { judul: 'TANDA TERIMA PENCAIRAN PINJAMAN', nomor: d.no_bukti, tanggal: d.tanggal,
+        meta: [['Peminjam', d.anggota.nama + '  (' + d.anggota.no_anggota + ')'], ['Jangka waktu', d.tenor + ' bulan'], ['Jasa', d.jasa], ['Sumber dana', D.SUMBER[d.sumber_dana]]],
+        tabel: { kolom: [{ l: 'Ke' }, { l: 'Jatuh tempo' }, { l: 'Pokok', uang: 1 }, { l: 'Jasa', uang: 1 }, { l: 'Total', uang: 1 }], baris: d.jadwal.map(function (j) { return [j.ke, F.tanggal(j.tanggal), j.pokok, j.jasa, j.pokok + j.jasa]; }) },
+        jumlah: d.jumlah, ttd: ttd3(profil, { peran: 'Penerima', nama: d.anggota.nama }), status: 'sah', verifikasi: d.kode_verifikasi };
+    },
+    angsuran: function (d, profil) {
+      return { judul: 'KWITANSI ANGSURAN PINJAMAN', nomor: d.no_bukti, tanggal: d.tanggal,
+        meta: [['Telah terima dari', d.anggota.nama + '  (' + d.anggota.no_anggota + ')'], ['Angsuran ke', d.ke + ' dari ' + d.tenor], ['No. pinjaman', d.no_pinjaman]],
+        tabel: { kolom: [{ l: 'Uraian' }, { l: 'Jumlah', uang: 1 }], baris: [['Angsuran pokok', d.pokok], ['Jasa pinjaman', d.jasa]], total: ['Jumlah dibayar', d.pokok + d.jasa] },
+        catatan: 'Sisa pokok pinjaman setelah angsuran ini: ' + F.rupiah(d.sisa), jumlah: d.pokok + d.jasa,
+        ttd: ttd3(profil, { peran: 'Penyetor', nama: d.anggota.nama }), status: 'sah', verifikasi: d.kode_verifikasi };
+    },
+    struk: function (d) {
+      var total = d.item.reduce(function (a, b) { return a + b.qty * b.harga; }, 0);
+      return { judul: 'NOTA PENJUALAN', nomor: d.no_bukti, tanggal: d.tanggal, struk: true,
+        item: d.item, total: total, bayar: d.bayar, anggota: d.anggota, status: 'sah', verifikasi: d.kode_verifikasi };
+    },
+    bukti_potong: function (d, profil) {
+      return { judul: 'BUKTI POTONG PPh ATAS BUNGA SIMPANAN', nomor: d.no_bukti, tanggal: d.tanggal,
+        meta: [['Nama anggota', d.anggota.nama + '  (' + d.anggota.no_anggota + ')'], ['Masa pajak', F.periodeLabel(d.periode, true)], ['Tarif', d.tarif + '%']],
+        tabel: { kolom: [{ l: 'Uraian' }, { l: 'Jumlah', uang: 1 }], baris: [['Bunga simpanan sukarela bulan ini', d.bunga], ['PPh dipotong', d.pajak]] },
+        catatan: d.pajak ? '' : 'Bunga tidak melebihi Rp 240.000 per bulan, sehingga tarif 0%. Bukti potong tetap diterbitkan.', jumlah: d.pajak,
+        ttd: [{ peran: 'Pemotong, ' + (profil.ttd_pembuat_jabatan || 'Bendahara'), nama: profil.ttd_pembuat }, { peran: 'Anggota', nama: d.anggota.nama }, { peran: 'Mengetahui, ' + (profil.ttd_pengurus_jabatan || 'Ketua'), nama: profil.ttd_pengurus }],
+        status: 'sah', verifikasi: d.kode_verifikasi };
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     }
   };
   /* ---------- laporan keuangan (5.9, 5.10) ---------- */
@@ -173,6 +209,7 @@ var SIM = SIM || {};
       ], ttd: [{ peran: profil.ttd_pembuat_jabatan || 'Bendahara', nama: profil.ttd_pembuat || '' }, { peran: 'Diterima, ' + (profil.ttd_pengurus_jabatan || 'Ketua'), nama: profil.ttd_pengurus || '' }] });
   };
   /* tabel umum (ekspor PDF/cetak 7 tabel): { judul, sub, kolom, baris, total } */
+<<<<<<< HEAD
   /* ---------- SHU (FR-11.7) & laporan pajak kepada atasan (FR-12.7) ---------- */
   bentuk.lap_shu = function (d, profil) {
     var ditetapkan = d.status === 'ditetapkan', pos = d.pos || [], ang = (d.anggota || []).filter(function (r) { return r.total || r.modal || r.transaksi; });
@@ -205,6 +242,8 @@ var SIM = SIM || {};
         { judul: 'Catatan', teks: (d.catatan_laporan || '') + 'SHU setelah pajak ' + F.rupiah(d.shu_setelah_pajak) + '. SHU yang diterima anggota bukan objek pajak (UU PPh Pasal 4 ayat 3). ' + (d.bunga && d.bunga.aktif ? 'Bukti potong bunga simpanan dibuat setiap bulan walau pajaknya nol. ' : '') + 'Aturan dan tarif mengikuti pengaturan aplikasi (nilai awal LKP) dan perlu dicocokkan dengan peraturan pajak terbaru.' }
       ], ttd: ttdLap(profil) };
   };
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   bentuk.tabel = function (d, profil) {
     return { judul: d.judul, nomor: d.sub || '', labelNomor: 'Filter', tanggal: d.tanggal, labelTanggal: 'Dicetak', tanpaTerbilang: true, status: 'sah', verifikasi: '',
       tabel: { kecil: d.kolom.length > 5, kolom: d.kolom, baris: d.baris, total: d.total }, ttd: [{ peran: profil.ttd_pembuat_jabatan || 'Bendahara', nama: profil.ttd_pembuat || '' }] };
@@ -226,16 +265,24 @@ var SIM = SIM || {};
       case 'bm': return { jenis: 'BM', no_bukti: 'BM-014', tanggal: t, kelompok: 'umum', sumber_dana: '', uraian: 'Mutasi kas tunai disetor ke rekening bank', pihak: 'Bendahara', total: 5000000, persetujuan_lengkap: true, baris: [{ kode_akun: '1120', nama_akun: 'Bank', debit: 5000000, kredit: 0 }, { kode_akun: '1110', nama_akun: 'Kas', debit: 0, kredit: 5000000 }], status: 'sah', kode_verifikasi: kode };
       case 'bast': return { no_bast: 'BAST/2026/004', tanggal: t, pemberi: 'Kelurahan Tanjung Laut Indah', pemberi_nama: 'Elis Biantoro, AMd.Kep', jenis: 'barang', tujuan: 'Aset Tetap/Inventaris', nilai: 14500000, rincian: [{ uraian: 'Laptop operasional', jumlah: '1 unit', nilai: 9500000 }, { uraian: 'Printer thermal kasir', jumlah: '1 unit', nilai: 1800000 }, { uraian: 'Lemari arsip besi', jumlah: '1 unit', nilai: 3200000 }], kode_verifikasi: kode };
       case 'inventaris': return { kode: 'AST-001', tanggal: '2026-01-12', nama: 'Laptop operasional', sumber: 'Hibah Kelurahan', kondisi: 'Baik', lokasi: 'Kantor koperasi', keterangan: 'Dipakai Bendahara', nilai: 9500000, pemegang: 'Mastono', kode_verifikasi: kode };
+<<<<<<< HEAD
       case 'pencairan': return { no_pinjaman: 'PJM-2026-004', no_bukti: 'BKK-090', tanggal: t, anggota: ang, tenor: 3, jasa: '1,5% per bulan, flat dari pinjaman awal', sumber_dana: 'bank', jumlah: 3000000, keterangan: 'Modal usaha warung', jadwal: [{ ke: 1, tanggal: '2027-01-07', pokok: 1000000, jasa: 45000 }, { ke: 2, tanggal: '2027-02-07', pokok: 1000000, jasa: 45000 }, { ke: 3, tanggal: '2027-03-07', pokok: 1000000, jasa: 45000 }], status: 'sah', kode_verifikasi: kode };
       case 'angsuran': return { no_kwitansi: 'KWT/2026/0420', no_bukti: 'BKM-219', tanggal: t, anggota: ang, ke: 2, tenor: 10, no_pinjaman: 'PJM-2026-004', sumber_dana: 'kas', pokok: 500000, jasa: 75000, sisa: 4000000, status: 'sah', kode_verifikasi: kode };
       case 'struk': return { no_bukti: 'BKM-220', tanggal: t, jam: '10.24', anggota: ang, item: [{ nama: 'Beras 5 kg', qty: 1, harga: 78000 }, { nama: 'Minyak goreng 2 L', qty: 2, harga: 36000 }, { nama: 'Gula pasir 1 kg', qty: 1, harga: 17500 }], bayar: 170000, sumber_dana: 'kas', kaki: 'Terima kasih telah berbelanja di gerai koperasi.', status: 'sah', kode_verifikasi: kode };
       case 'bukti_potong': return { no_bukti: 'BP/2026/0012', tanggal: t, anggota: ang, periode: '2026-11', tarif: 10, bunga: 300000, pajak: 30000, batas: 240000, status: 'sah', kode_verifikasi: kode };
       case 'lap_shu': return contohSHU();
       case 'lap_pajak': return contohPajak();
+=======
+      case 'pencairan': return { no_bukti: 'BKK-090', tanggal: t, anggota: ang, tenor: 3, jasa: '1,5% flat per bulan', sumber_dana: 'bank', jumlah: 3000000, jadwal: [{ ke: 1, tanggal: '2027-01-07', pokok: 1000000, jasa: 45000 }, { ke: 2, tanggal: '2027-02-07', pokok: 1000000, jasa: 45000 }, { ke: 3, tanggal: '2027-03-07', pokok: 1000000, jasa: 45000 }], kode_verifikasi: kode };
+      case 'angsuran': return { no_bukti: 'BKM-219', tanggal: t, anggota: ang, ke: 2, tenor: 10, no_pinjaman: 'PJM-2026-004', pokok: 500000, jasa: 75000, sisa: 4000000, kode_verifikasi: kode };
+      case 'struk': return { no_bukti: 'BKM-220', tanggal: t, anggota: ang, item: [{ nama: 'Beras 5 kg', qty: 1, harga: 78000 }, { nama: 'Minyak goreng 2 L', qty: 2, harga: 36000 }, { nama: 'Gula pasir 1 kg', qty: 1, harga: 17500 }], bayar: 170000, kode_verifikasi: kode };
+      case 'bukti_potong': return { no_bukti: 'BP/2026/0012', tanggal: t, anggota: ang, periode: '2026-11', tarif: 10, bunga: 300000, pajak: 30000, kode_verifikasi: kode };
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     }
     if (/^lap_/.test(jenis)) return contohLaporan(jenis);
     return null;
   };
+<<<<<<< HEAD
   /* contoh SHU & pajak = soal LKP KDKMP Sukamaju 2025 (belanja Pak Yanto mengikuti isian Form 4: transaksi Rp3,4 juta) */
   function contohSHU() {
     var pos = [['Dana cadangan', 40, false, 1246000, 'Menambah modal koperasi, tidak dibagikan'], ['Jasa modal anggota', 20, true, 623000, 'Dibagikan menurut simpanan pokok + wajib'], ['Jasa usaha anggota', 20, true, 623000, 'Dibagikan menurut transaksi anggota'],
@@ -251,6 +298,8 @@ var SIM = SIM || {};
       peredaran: { total: 17000000 }, bulan: bulan, pph_final: 85000, phu: { shu: 3200000 }, koreksi: { positif: 0, negatif: 0 }, laba_kena_pajak: 3200000, pph_umum: 352000, pajak_tahun: 85000, shu_setelah_pajak: 3115000,
       tgl_setor: 15, tgl_lapor: 20, spt: { batas: '2026-04-30' }, bunga: { aktif: true } };
   }
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   /* contoh laporan = angka soal LKP KDKMP Sukamaju tahun 2025 (koperasi rekaan untuk latihan) */
   function contohLaporan(jenis) {
     var jt = function (x) { return x * 1e6; }, d = { dari: '2025-01-01', sampai: '2025-12-31', uji_lolos: true };
@@ -285,7 +334,11 @@ var SIM = SIM || {};
 
   /* ---------- gaya dokumen ---------- */
   D.css = function (o) {
+<<<<<<< HEAD
     var u = o.ukuran === 'struk' ? (Number(o.struk_lebar) === 58 ? { lebar: 58, tinggi: 0, margin: 2 } : D.UKURAN.struk) : (D.UKURAN[o.ukuran] || D.UKURAN.A4), tpl = o.template || {}, font = (S.Tema.FONT_DOKUMEN[tpl.font] || S.Tema.FONT_DOKUMEN.sans).css;
+=======
+    var u = D.UKURAN[o.ukuran] || D.UKURAN.A4, tpl = o.template || {}, font = (S.Tema.FONT_DOKUMEN[tpl.font] || S.Tema.FONT_DOKUMEN.sans).css;
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     var aksen = tpl.aksen || o.aksenTema || '#02403E', pt = o.ukuran === 'struk' ? 8.5 : (Number(tpl.ukuran) || 11), penuh = tpl.tabel === 'penuh';
     var lebar = u.lebar - 2 * u.margin;
     return '@page{size:' + (o.ukuran === 'struk' ? u.lebar + 'mm auto' : o.ukuran) + ';margin:' + u.margin + 'mm}' +
@@ -348,10 +401,17 @@ var SIM = SIM || {};
       var tot = 0;
       return '<div class="lembar struk">' + (batal ? '<div class="batal-banner">DIBATALKAN</div>' : '') +
         (o.logoMono ? '<img class="logo" src="' + o.logoMono + '" alt="">' : '') + '<div class="c"><b>' + esc(p.nama_singkat || p.nama) + '</b><br>' + esc(p.alamat) + '</div>' +
+<<<<<<< HEAD
         '<div class="garis"></div><table><tr><td>' + esc(L.nomor) + '</td><td class="u">' + esc(F.tanggal(L.tanggal, 'angka')) + (L.jam ? ' ' + esc(L.jam) : '') + '</td></tr>' + (L.anggota ? '<tr><td colspan="2">' + esc(L.anggota.nama) + (L.anggota.no_anggota ? ' (' + esc(L.anggota.no_anggota) + ')' : '') + '</td></tr>' : '') + '</table><div class="garis"></div><table>' +
         L.item.map(function (it) { var s = Math.round(it.qty * it.harga); tot += s; return '<tr><td colspan="2">' + esc(it.nama) + '</td></tr><tr><td>' + esc(String(it.qty).replace('.', ',')) + ' x ' + F.ribuan(it.harga) + '</td><td class="u">' + F.ribuan(s) + '</td></tr>'; }).join('') +
         '</table><div class="garis"></div><table><tr><td><b>TOTAL</b></td><td class="u"><b>' + F.rupiah(tot) + '</b></td></tr><tr><td>' + esc(L.metode || 'Bayar') + '</td><td class="u">' + F.rupiah(L.bayar) + '</td></tr>' + (L.bayar > tot ? '<tr><td>Kembali</td><td class="u">' + F.rupiah(L.bayar - tot) + '</td></tr>' : '') + '</table>' +
         '<div class="garis"></div>' + (o.qr ? '<div class="qr"><img src="' + o.qr + '" alt=""></div>' : '') + '<div class="c">' + (L.verifikasi ? 'Kode ' + esc(L.verifikasi) + '<br>' : '') + esc(L.kaki || 'Terima kasih') + '</div></div>';
+=======
+        '<div class="garis"></div><table><tr><td>' + esc(L.nomor) + '</td><td class="u">' + esc(F.tanggal(L.tanggal, 'angka')) + '</td></tr>' + (L.anggota ? '<tr><td colspan="2">' + esc(L.anggota.nama) + ' (' + esc(L.anggota.no_anggota) + ')</td></tr>' : '') + '</table><div class="garis"></div><table>' +
+        L.item.map(function (it) { var s = it.qty * it.harga; tot += s; return '<tr><td colspan="2">' + esc(it.nama) + '</td></tr><tr><td>' + it.qty + ' x ' + F.ribuan(it.harga) + '</td><td class="u">' + F.ribuan(s) + '</td></tr>'; }).join('') +
+        '</table><div class="garis"></div><table><tr><td><b>TOTAL</b></td><td class="u"><b>' + F.rupiah(tot) + '</b></td></tr><tr><td>Bayar</td><td class="u">' + F.rupiah(L.bayar) + '</td></tr><tr><td>Kembali</td><td class="u">' + F.rupiah(L.bayar - tot) + '</td></tr></table>' +
+        '<div class="garis"></div>' + (o.qr ? '<div class="qr"><img src="' + o.qr + '" alt=""></div>' : '') + '<div class="c">' + (L.verifikasi ? 'Kode ' + esc(L.verifikasi) + '<br>' : '') + 'Terima kasih</div></div>';
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     }
     var kop = tpl.kop === 'tengah'
       ? '<table class="kop tengah"><tr><td>' + (o.logo ? '<img src="' + o.logo + '" alt="">' : '') + '<div class="nama">' + esc(p.nama) + '</div><div class="alamat">' + esc(p.alamat) + (p.npwp ? ' · NPWP ' + esc(p.npwp) : '') + '</div></td></tr></table>'

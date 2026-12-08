@@ -84,6 +84,7 @@ var SIM = SIM || {};
       [['Simpanan Pokok', AK.POKOK, pokokAng], ['Simpanan Wajib', AK.WAJIB, wajibAng], ['Simpanan Sukarela', AK.SUKARELA, sukaAng]].forEach(function (c) {
         var sel = (s[c[1]] || 0) - c[2]; if (sel) pr.push({ tingkat: 'bahaya', ikon: 'scale', judul: 'Selisih buku pembantu ' + c[0] + ' ' + F.rupiah(Math.abs(sel)), sub: 'Akun ' + c[1] + ' ' + F.rupiah(s[c[1]] || 0) + ' vs total kartu anggota ' + F.rupiah(c[2]) + '.', tautan: '#/saldo-awal' });
       });
+<<<<<<< HEAD
       /* Unit Usaha & pajak (5.15): tunggakan pinjaman, stok menipis, kalender pajak */
       var shuSim = null;
       try {
@@ -98,6 +99,8 @@ var SIM = SIM || {};
           shuSim = { tahun: tahun, sebelum: pjh.phu.shu, pajak: pjh.pajak_tahun, dibagi: dib, pos: S.SHU.bagiPos(Math.max(0, dib), sset.pos).map(function (x) { return { nama: x.nama, persen: x.persen, dibagi: x.dibagi, nilai: x.nilai }; }) };
         }
       } catch (eUsaha) { if (ctx.env.log) ctx.env.log('dash usaha: ' + eUsaha.message); }
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
       var tD = 0, tK = 0; ctx.db.all('SaldoAkun').forEach(function (r) { tD += Number(r.debit) || 0; tK += Number(r.kredit) || 0; });
       if (tD !== tK) pr.push({ tingkat: 'bahaya', ikon: 'triangle-alert', judul: 'Ringkasan jurnal tidak seimbang', sub: 'Jalankan Bangun Ulang Saldo di Pengaturan.', tautan: '#/pengaturan?tab=sistem' });
       return {
@@ -115,7 +118,11 @@ var SIM = SIM || {};
         kepatuhan: { persen: due ? Math.round(lunas / due * 1000) / 10 : null, lunas: lunas, wajib: due, penunggak: penunggak },
         rasio: rasio, batas_rasio: lk.batas, dana_dipinjamkan: lk.dana_dipinjamkan,
         aset: { total: aset, hibah: s[AK.HIBAH] || 0, komposisi: komposisi },
+<<<<<<< HEAD
         terbaru: terbaru, peringatan: pr, shu_simulasi: shuSim
+=======
+        terbaru: terbaru, peringatan: pr
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
       };
     }
   });

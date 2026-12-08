@@ -23,6 +23,7 @@ var SIM = SIM || {};
     isKas: function (ctx, kode) { var a = Akun.get(ctx, kode); return !!(a && (a.tipe_kas === 'kas' || a.tipe_kas === 'bank')); },
     kasDari: function (sumber) { return sumber === 'bank' ? S.AKUN.BANK : S.AKUN.KAS; },
     /* saldo bertanda normal: akun normal-Debit = D − K, normal-Kredit = K − D */
+<<<<<<< HEAD
     tanda: function (ctx, kode, d, k) { var a = Akun.get(ctx, kode); return a && a.saldo_normal === 'K' ? k - d : d - k; },
     /* akun usulan (mis. 4130, 2130) dibuat/diaktifkan saat fiturnya dipakai, bukan sejak awal */
     pastikan: function (ctx, kode) {
@@ -35,12 +36,18 @@ var SIM = SIM || {};
       S.audit(ctx, 'tambah', 'COA', kode, { nama: u[0], otomatis: true });
       return kode;
     }
+=======
+    tanda: function (ctx, kode, d, k) { var a = Akun.get(ctx, kode); return a && a.saldo_normal === 'K' ? k - d : d - k; }
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
   };
 
   /* ---------- ringkasan saldo ---------- */
   var J = S.Jurnal = {
     saatBatal: [],                                             // kait modul (aset, hibah) saat bukti dinonaktifkan/dihapus
+<<<<<<< HEAD
     saatPosting: [],                                           // kait modul (stok barang) setelah baris jurnal berubah
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     barisAktif: function (ctx) {
       if (ctx._jb) return ctx._jb;
       ctx._jb = ctx.db.all('JurnalBaris').filter(function (b) { return Number(b.aktif) === 1; }); return ctx._jb;
@@ -154,7 +161,10 @@ var SIM = SIM || {};
       ctx.db.insert('Bukti', [b]); ctx.db.insert('JurnalBaris', baris);
       ctx.db.insert('Dokumen', [S.cap(ctx, { id: S.id(ctx, 'D'), no_dokumen: nomor, jenis: jenis.toLowerCase(), ref_modul: 'bukti', ref_id: b.id, anggota_id: s.anggota_id || '', tanggal: s.tanggal, nominal: r.total, kode_verifikasi: S.kodeVerifikasi(ctx), status: 'sah' }, true)]);
       J.hitungUlang(ctx, baris.map(function (x) { return x.kode_akun + '|' + F.periode(x.tanggal); }));
+<<<<<<< HEAD
       J.saatPosting.forEach(function (fn) { fn(ctx, b, baris); });
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
       if (!s.tanpaAudit) S.audit(ctx, 'posting', 'Bukti', b.id, { no: nomor, jenis: jenis, kelompok: kelompok, total: r.total, uraian: b.uraian });
       return b;
     },
@@ -172,7 +182,10 @@ var SIM = SIM || {};
       }
       ctx.db.update('Bukti', bukti.id, S.cap(ctx, Object.assign({ total: total }, patch || {})));
       J.hitungUlang(ctx, Object.keys(kunci));
+<<<<<<< HEAD
       J.saatPosting.forEach(function (fn) { fn(ctx, bukti, lama.concat(barisBaru || [])); });
+=======
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
     },
     /* nama entitas buku pembantu (peminjam / barang) untuk satu baris jurnal */
     namaPembantu: function (ctx, kode, ref) {
@@ -443,6 +456,7 @@ var SIM = SIM || {};
       return { no_bukti: kb.no_bukti };
     }
   });
+<<<<<<< HEAD
   /* rapikan data turunan (saldo akun & anggota, stok/nilai barang, status pinjaman) — dipakai Bangun ulang saldo
      dan sekali setelah naik versi (data lama mendapat kolom baru yang terisi benar) */
   S.saatRapikan = S.saatRapikan || [];
@@ -455,6 +469,12 @@ var SIM = SIM || {};
   S.daftar('sistem.bangunUlangSaldo', {
     roles: ['bendahara'], tulis: true, fn: function (ctx) {
       var n = S.rapikanData(ctx);
+=======
+  S.daftar('sistem.bangunUlangSaldo', {
+    roles: ['bendahara'], tulis: true, fn: function (ctx) {
+      J.hitungUlang(ctx, null);
+      var n = S.Simpanan ? S.Simpanan.hitungUlangSaldo(ctx, null) : 0;
+>>>>>>> 4bff4c1d8b44685f6ceb069f075bea21ee2c111b
       S.audit(ctx, 'bangun_ulang_saldo', 'SaldoAkun', '', { anggota: n });
       return { akun: ctx.db.all('SaldoAkun').length, anggota: n };
     }
