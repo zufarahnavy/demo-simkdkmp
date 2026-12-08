@@ -49,6 +49,12 @@
       });
     },
     cetak: function (jenis, ref, o) { return Cetak.siapkan(jenis, ref, o).then(function (x) { return Cetak.cetakHtml(x.html); }); },
+    opsi: opsi,
+    /* PDF sebenarnya dari server (mode Apps Script); di mode demo jatuh ke dialog cetak → Simpan sebagai PDF */
+    pdf: function (jenis, ref, ukuran) {
+      if (W.MODE_DEMO) return Cetak.cetak(jenis, ref, { ukuran: ukuran });
+      return API.panggil('dok.pdf', { jenis: jenis, ref: ref || '', ukuran: ukuran || (Dk.JENIS[jenis] || {}).ukuran, urlApp: X.urlApp() }).then(function (r) { X.unduhBase64(r.base64, r.nama); });
+    },
     /* cetak massal kwitansi: satu dokumen multi-halaman, tiap lembar dengan QR sendiri */
     massal: function (refs, ukuran) {
       refs = (refs || []).filter(function (v, i, a) { return a.indexOf(v) === i; }).slice(0, 200);
@@ -109,7 +115,7 @@
         return '<div class="label-grup" style="margin:14px 10px 6px">' + e(g) + '</div>' + grup[g].map(function (x) {
           return '<button type="button" data-jenis="' + x[0] + '" class="' + (x[0] === jenis ? 'aktif' : '') + '">' + ik(x[1].tahap ? 'file-clock' : 'file-text', 'kecil') + '<span class="tumbuh potong">' + e(x[1].nama) + '</span>' + (x[1].tahap ? '<span class="sb-tahap">T' + x[1].tahap + '</span>' : '') + '</button>';
         }).join('');
-      }).join('') + '<div class="label-grup" style="margin:14px 10px 6px">Laporan keuangan</div>' + Dk.LAPORAN.map(function (l) { return '<button type="button" disabled>' + ik('file-chart-column', 'kecil') + '<span class="tumbuh potong">' + e(l[1]) + '</span><span class="sb-tahap">T2</span></button>'; }).join('');
+      }).join('') + '<div class="label-grup" style="margin:14px 10px 6px">Menyusul (Tahap 3)</div>' + Dk.LAPORAN.map(function (l) { return '<button type="button" disabled>' + ik('file-chart-column', 'kecil') + '<span class="tumbuh potong">' + e(l[1]) + '</span><span class="sb-tahap">T3</span></button>'; }).join('');
       ctx.el.innerHTML = X.kepala('Pratinjau Dokumen', 'Yang tampil di sini sama dengan yang tercetak dan dikirim. Gaya dokumen diatur di Tampilan & Tema.', '<a class="btn" href="#/tema?tab=dokumen">' + ik('palette', 'kecil') + 'Atur gaya dokumen</a>') +
         '<div class="pratinjau-tata masuk-2"><aside class="kartu pad panel-kontrol"><div class="hanya-hp" style="margin-bottom:12px"><label class="label-grup" for="pilih-jenis" style="display:block;margin-bottom:8px">Jenis dokumen</label><select class="inp" id="pilih-jenis" data-pilih-jenis>' + Object.keys(Dk.JENIS).map(function (k) { return '<option value="' + k + '"' + (k === jenis ? ' selected' : '') + '>' + e(Dk.JENIS[k].nama) + (Dk.JENIS[k].tahap ? ' (contoh · Tahap ' + Dk.JENIS[k].tahap + ')' : '') + '</option>'; }).join('') + '</select></div><div class="daftar-jenis sembunyi-m" role="listbox" aria-label="Jenis dokumen">' + daftarJenis + '</div><hr class="garis sembunyi-m">' +
         '<div class="label-grup" style="margin-bottom:8px">Sumber data</div>' + X.segmenNilai('sumber', [['nyata', 'Dokumen nyata'], ['contoh', 'Data contoh']], contoh ? 'contoh' : 'nyata') +

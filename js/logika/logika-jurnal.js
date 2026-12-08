@@ -28,6 +28,7 @@ var SIM = SIM || {};
 
   /* ---------- ringkasan saldo ---------- */
   var J = S.Jurnal = {
+    saatBatal: [],                                             // kait modul (aset, hibah) saat bukti dinonaktifkan/dihapus
     barisAktif: function (ctx) {
       if (ctx._jb) return ctx._jb;
       ctx._jb = ctx.db.all('JurnalBaris').filter(function (b) { return Number(b.aktif) === 1; }); return ctx._jb;
@@ -89,8 +90,13 @@ var SIM = SIM || {};
         if (Number(a.aktif) !== 1) throw galat('VALIDATION', 'Baris ' + (i + 1) + ': akun ' + kode + ' nonaktif.');
         if (d < 0 || k < 0) throw galat('VALIDATION', 'Baris ' + (i + 1) + ': nominal tidak boleh negatif.');
         if ((d > 0) === (k > 0)) throw galat('VALIDATION', 'Baris ' + (i + 1) + ': isi salah satu, Debit atau Kredit.');
+        var ref = F.rapikan(b.ref_pembantu, 60);
+        if (ref && (a.pembantu === 'piutang' || a.pembantu === 'persediaan')) {
+          var ent = a.pembantu === 'piutang' ? ctx.db.get('Anggota', ref) : ctx.db.get('BarangGerai', ref);
+          if (!ent) throw galat('VALIDATION', 'Baris ' + (i + 1) + ': rincian ' + (a.pembantu === 'piutang' ? 'peminjam' : 'barang') + ' tidak ditemukan.');
+        }
         sD += d; sK += k;
-        hasil.push({ kode_akun: kode, debit: d, kredit: k, uraian: F.rapikan(b.uraian, 200), ref_pembantu: F.rapikan(b.ref_pembantu, 60) });
+        hasil.push({ kode_akun: kode, debit: d, kredit: k, uraian: F.rapikan(b.uraian, 200), ref_pembantu: ref });
       });
       if (hasil.length < 2) throw galat('VALIDATION', 'Bukti minimal memuat dua baris jurnal.');
       if (sD !== sK) throw galat('VALIDATION', 'Debit (' + F.rupiah(sD) + ') dan Kredit (' + F.rupiah(sK) + ') belum seimbang. Selisih ' + F.rupiah(Math.abs(sD - sK)) + '.');
@@ -154,6 +160,13 @@ var SIM = SIM || {};
       ctx.db.update('Bukti', bukti.id, S.cap(ctx, Object.assign({ total: total }, patch || {})));
       J.hitungUlang(ctx, Object.keys(kunci));
     },
+    /* nama entitas buku pembantu (peminjam / barang) untuk satu baris jurnal */
+    namaPembantu: function (ctx, kode, ref) {
+      if (!ref) return ''; var a = Akun.get(ctx, kode); if (!a) return '';
+      if (a.pembantu === 'piutang') { var g = ctx.db.get('Anggota', ref); return g ? g.nama + ' (' + g.no_anggota + ')' : ''; }
+      if (a.pembantu === 'persediaan') { var br = ctx.db.get('BarangGerai', ref); return br ? br.nama : ''; }
+      return '';
+    },
     statusDokumen: function (ctx, refModul, refId, status) {
       ctx.db.all('Dokumen').forEach(function (d) { if (d.ref_modul === refModul && d.ref_id === refId && d.status !== status) ctx.db.update('Dokumen', d.id, S.cap(ctx, { status: status })); });
     },
@@ -171,6 +184,7 @@ var SIM = SIM || {};
       ctx.db.update('Bukti', b.id, S.cap(ctx, { status: 'nonaktif', alasan: F.rapikan(alasan, 240) }));
       J.statusDokumen(ctx, 'bukti', b.id, 'dibatalkan');
       var terdampak = S.Simpanan ? S.Simpanan.batalkanPerBukti(ctx, b.id, 'nonaktif') : [];
+      J.saatBatal.forEach(function (fn) { fn(ctx, b, 'dibatalkan', alasan); });
       S.audit(ctx, 'nonaktifkan', 'Bukti', b.id, { no: b.no_bukti, pembalik: pembalik.no_bukti, alasan: alasan, anggota_terdampak: terdampak.length });
       return { bukti: b.no_bukti, pembalik: pembalik.no_bukti };
     },
@@ -184,6 +198,7 @@ var SIM = SIM || {};
       J.gantiBaris(ctx, b, [], { status: 'dihapus', alasan: F.rapikan(alasan, 240), total: b.total });
       J.statusDokumen(ctx, 'bukti', b.id, 'dibatalkan');
       if (S.Simpanan) S.Simpanan.batalkanPerBukti(ctx, b.id, 'dihapus');
+      J.saatBatal.forEach(function (fn) { fn(ctx, b, 'dihapus', alasan); });
       S.audit(ctx, 'hapus', 'Bukti', b.id, { sebelum: sebelum, alasan: alasan });
       return { bukti: b.no_bukti };
     },
@@ -196,7 +211,7 @@ var SIM = SIM || {};
       var turunan = ctx.db.all('Bukti').filter(function (x) { return x.koreksi_dari === b.id; }).map(function (x) { return { id: x.id, no_bukti: x.no_bukti, uraian: x.uraian, status: x.status }; });
       var dok = ctx.db.all('Dokumen').filter(function (d) { return d.ref_modul === 'bukti' && d.ref_id === b.id; })[0];
       return Object.assign({}, b, {
-        baris: baris.map(function (x) { return { kode_akun: x.kode_akun, nama_akun: Akun.nama(ctx, x.kode_akun), debit: Number(x.debit), kredit: Number(x.kredit), uraian: x.uraian, aktif: Number(x.aktif) }; }),
+        baris: baris.map(function (x) { return { kode_akun: x.kode_akun, nama_akun: Akun.nama(ctx, x.kode_akun), debit: Number(x.debit), kredit: Number(x.kredit), uraian: x.uraian, aktif: Number(x.aktif), ref_pembantu: x.ref_pembantu || '', nama_pembantu: J.namaPembantu(ctx, x.kode_akun, x.ref_pembantu) }; }),
         koreksi_dari_no: asal ? asal.no_bukti : '', turunan: turunan, kode_verifikasi: dok ? dok.kode_verifikasi : '', persetujuan_lengkap: Number(b.persetujuan_lengkap) === 1
       });
     }
@@ -227,7 +242,7 @@ var SIM = SIM || {};
   function cocokQ(b, q) { return !q || (b.no_bukti + ' ' + b.uraian + ' ' + b.pihak).toLowerCase().indexOf(q) >= 0; }
   S.daftar('jurnal.list', {
     roles: ['bendahara'], fn: function (ctx, p) {
-      var q = F.rapikan(p.q).toLowerCase(), bulan = p.bulan || '', hal = Math.max(1, Number(p.hal) || 1), per = 25;
+      var q = F.rapikan(p.q).toLowerCase(), bulan = p.bulan || '', hal = Math.max(1, Number(p.hal) || 1), per = p.semua ? 5000 : 25;
       var semua = ctx.db.all('Bukti').filter(function (b) {
         return (!p.jenis || b.jenis === p.jenis) && (!p.kelompok || b.kelompok === p.kelompok) && (!bulan || F.periode(b.tanggal) === bulan) && (!p.status || b.status === p.status) && (!p.belumLengkap || Number(b.persetujuan_lengkap) !== 1) && cocokQ(b, q);
       }).sort(function (a, b) { return a.tanggal === b.tanggal ? (a.dibuat_pada < b.dibuat_pada ? 1 : -1) : (a.tanggal < b.tanggal ? 1 : -1); });
@@ -322,7 +337,7 @@ var SIM = SIM || {};
       });
       var semua = J.saldo(ctx);
       var saldoAwal = 0; kodes.forEach(function (k) { saldoAwal += awal[k]; });
-      var hal = Math.max(1, Number(p.hal) || 1), perHal = 50, n = baris.length;
+      var hal = Math.max(1, Number(p.hal) || 1), perHal = p.semua ? 5000 : 50, n = baris.length;
       var tampil = baris.slice().reverse().slice((hal - 1) * perHal, hal * perHal);  // terbaru di atas; saldo berjalan tetap dihitung kronologis
       return { dari: dari, sampai: sampai, sumber: sumber, baris: tampil, total: n, hal: hal, per: perHal, saldo_awal: saldoAwal, total_masuk: tM, total_keluar: tK, saldo_akhir: saldoAwal + tM - tK,
         saldo_kas: semua[S.AKUN.KAS] || 0, saldo_bank: semua[S.AKUN.BANK] || 0 };
@@ -337,8 +352,17 @@ var SIM = SIM || {};
       S.wajib(F.rapikan(p.uraian), 'Keterangan wajib diisi.', 'uraian');
       var masuk = p.arah === 'masuk';
       if (!masuk) { var s = J.saldo(ctx)[kas] || 0; if (jml > s) throw galat('VALIDATION', 'Saldo ' + (p.sumber_dana === 'bank' ? 'Bank' : 'Kas') + ' tidak cukup (' + F.rupiah(s) + ').', { jumlah: 'Melebihi saldo' }); }
+      /* rincian buku pembantu (piutang per peminjam / persediaan per barang): baris akun lawan dipecah per rincian */
+      var rinci = (p.rincian || []).map(function (r) { return { ref: F.rapikan(r.ref, 60), jumlah: F.bulat(r.jumlah) }; }).filter(function (r) { return r.ref && r.jumlah > 0; });
+      var lawanBaris = [{ jumlah: jml, ref: '' }];
+      if (rinci.length) {
+        var tr = rinci.reduce(function (a, r) { return a + r.jumlah; }, 0);
+        S.wajib(tr === jml, 'Jumlah rincian (' + F.rupiah(tr) + ') harus sama dengan jumlah transaksi (' + F.rupiah(jml) + ').', 'rincian');
+        lawanBaris = rinci;
+      }
+      var bl = lawanBaris.map(function (r) { return masuk ? { kode_akun: lawan, kredit: r.jumlah, ref_pembantu: r.ref } : { kode_akun: lawan, debit: r.jumlah, ref_pembantu: r.ref }; });
       var b = J.posting(ctx, { tanggal: p.tanggal, uraian: p.uraian, pihak: p.pihak, ref_modul: 'kas', persetujuan_lengkap: !!p.persetujuan_lengkap, request_id: p.request_id,
-        baris: masuk ? [{ kode_akun: kas, debit: jml }, { kode_akun: lawan, kredit: jml }] : [{ kode_akun: lawan, debit: jml }, { kode_akun: kas, kredit: jml }] });
+        baris: masuk ? [{ kode_akun: kas, debit: jml }].concat(bl) : bl.concat([{ kode_akun: kas, kredit: jml }]) });
       return { id: b.id, no_bukti: b.no_bukti, jenis: b.jenis };
     }
   });

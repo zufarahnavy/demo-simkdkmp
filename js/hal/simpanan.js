@@ -162,7 +162,7 @@
       var tab = '<div class="tab-garis" role="tablist">' + JENIS.map(function (j) { return '<a role="tab" href="#/simpanan?jenis=' + j[0] + '" class="' + (!tung && jenis === j[0] ? 'aktif' : '') + '">Simpanan ' + j[1] + '</a>'; }).join('') +
         '<a role="tab" href="#/simpanan?jenis=wajib&tab=tunggakan" class="' + (tung ? 'aktif' : '') + '">Tunggakan Wajib<span class="hitung" data-hitung-tunggak hidden></span></a></div>';
       var kepala = X.kepala('Simpanan', 'Setoran, penarikan, dan kepatuhan simpanan anggota.',
-        '<a class="btn" href="#/setoran-massal">' + ik('layers', 'kecil') + 'Setoran Massal</a><button class="btn" data-a="tarik">' + ik('arrow-up-right', 'kecil') + 'Tarik Sukarela</button><button class="btn primer" data-a="setor" data-kunci="n">' + ik('circle-plus', 'kecil') + 'Setor Simpanan</button>');
+        (tung ? '' : Ekspor.tombol()) + '<a class="btn" href="#/setoran-massal">' + ik('layers', 'kecil') + 'Setoran Massal</a><button class="btn" data-a="tarik">' + ik('arrow-up-right', 'kecil') + 'Tarik Sukarela</button><button class="btn primer" data-a="setor" data-kunci="n">' + ik('circle-plus', 'kecil') + 'Setor Simpanan</button>');
       var aksiUmum = {
         setor: function () { formSetor(null, function () { R.muatUlang(); }); },
         tarik: function () { formTarik(null, function () { R.muatUlang(); }); }
@@ -218,6 +218,17 @@
           '<div class="kaki-tabel"><span class="kecil redup">Mode koreksi: <b>' + (crud ? 'CRUD penuh' : 'Nonaktifkan + Koreksi') + '</b></span>' + X.paginasi(d.total, d.hal, d.per) + '</div></div>';
         X.pasangSaring(ctx);
         ctx.aksi(Object.assign({}, aksiUmum, {
+          ekspor: function (btn) {
+            var lbl = { pokok: 'Pokok', wajib: 'Wajib', sukarela: 'Sukarela' }[jenis], sub = (p.bulan ? 'Bulan ' + F.periodeLabel(p.bulan) : 'Semua bulan') + (p.q ? ' · cari "' + p.q + '"' : '');
+            var kol = [{ l: 'Tanggal', lebar: 12 }, { l: 'No. Kwitansi', lebar: 16 }, { l: 'No. Anggota', lebar: 14 }, { l: 'Nama', lebar: 26 }, { l: 'Jenis transaksi', lebar: 16 }].concat(jenis === 'wajib' ? [{ l: 'Periode', lebar: 12 }] : []).concat([{ l: 'Sumber', lebar: 9 }, { l: 'Status', lebar: 11 }, { l: 'Jumlah', uang: 1 }]);
+            var semua = function () { return Q('simpanan.list', Object.assign({}, p, { semua: true, hal: 1 }), { paksa: true }); };
+            var bentuk = function (s) { return { baris: s.baris.map(function (r) { return [F.tanggal(r.tanggal), r.no_kwitansi || r.no_bukti || '', r.no_anggota, r.nama, r.tipe === 'tarik' ? 'Penarikan' : /koreksi/.test(r.tipe) ? 'Koreksi' : 'Setoran'].concat(jenis === 'wajib' ? [r.periode_wajib ? F.periodeLabel(r.periode_wajib, true) : ''] : []).concat([r.sumber_dana === 'bank' ? 'Bank' : 'Kas', r.status === 'aktif' ? 'Aktif' : r.status, r.nilai]); }),
+              total: ['', '', '', 'Setor − tarik (aktif)', ''].concat(jenis === 'wajib' ? [''] : []).concat(['', '', s.footer.setor - s.footer.tarik]) }; };
+            Ekspor.menu(btn, {
+              excel: function () { return semua().then(function (s) { var t = bentuk(s); return Ekspor.excel('Simpanan ' + lbl + ' ' + X.hariIni(), [{ nama: 'Simpanan ' + lbl, judul: ['Transaksi Simpanan ' + lbl, sub, 'Saldo seluruh anggota: ' + F.rupiah(s.footer.saldo)], kolom: kol, baris: t.baris, total: t.total }]); }); },
+              pdf: function () { return semua().then(function (s) { var t = bentuk(s); return Ekspor.pdf({ judul: 'TRANSAKSI SIMPANAN ' + lbl.toUpperCase(), sub: sub, kolom: kol, baris: t.baris, total: t.total }); }); }
+            });
+          },
           menu: function (btn) {
             var r = d.baris.filter(function (x) { return x.id === btn.closest('tr').dataset.id; })[0], aktif = r.status === 'aktif' && r.bukti_status === 'posted', tarik = r.tipe === 'tarik';
             var item = [

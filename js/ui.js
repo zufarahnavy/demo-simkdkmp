@@ -220,6 +220,40 @@
   };
   X.pilihan = function (k, opsi, v, label) { return '<select class="inp" data-f="' + k + '" aria-label="' + e(label || k) + '">' + opsi.map(function (o) { return '<option value="' + e(o[0]) + '"' + (String(o[0]) === String(v || '') ? ' selected' : '') + '>' + e(o[1]) + '</option>'; }).join('') + '</select>'; };
   X.bulanOpsi = function (n, kosong) { var ini = X.hariIni().slice(0, 7), o = [['', kosong || 'Semua bulan']]; for (var i = 0; i < (n || 12); i++) { var p = SIM.F.tambahBulan(ini, -i); o.push([p, SIM.F.periodeLabel(p, true)]); } return o; };
+  /* ---------- rentang periode laporan (tahun buku mengikuti Pengaturan) ---------- */
+  X.tahunBuku = function (tgl) {
+    var tb = (Sesi.boot && Sesi.boot.tahun_buku) || {}, awal = tb.awal || '01-01', y = Number(tgl.slice(0, 4)), th = awal === '01-01' || tgl.slice(5, 10) >= awal ? y : y - 1;
+    return { tahun: th, mulai: th + '-' + awal, selesai: (awal === '01-01' ? th : th + 1) + '-' + (tb.akhir || '12-31') };
+  };
+  X.presetRentang = function (k) {
+    var h = X.hariIni(), per = h.slice(0, 7), tb = X.tahunBuku(h), mulai = ((Sesi.boot && Sesi.boot.tahun_buku) || {}).tanggal_mulai || '';
+    function klip(r) { if (mulai && r.dari < mulai && r.sampai >= mulai) r.dari = mulai; return r; }
+    if (k === 'tahun') return klip({ dari: tb.mulai, sampai: h < tb.selesai ? h : tb.selesai });
+    if (k === 'tahunLalu') { var l = X.tahunBuku(F.tambahHari(tb.mulai, -1)); return klip({ dari: l.mulai, sampai: l.selesai }); }
+    if (k === 'lalu') { var pl = F.tambahBulan(per, -1); return klip({ dari: pl + '-01', sampai: F.tambahHari(per + '-01', -1) }); }
+    if (k === 'triwulan') { var q = Math.floor((Number(h.slice(5, 7)) - 1) / 3) * 3 + 1; return klip({ dari: h.slice(0, 4) + '-' + ('0' + q).slice(-2) + '-01', sampai: h }); }
+    return klip({ dari: per + '-01', sampai: h });
+  };
+  X.barRentang = function (d, presets) {
+    presets = presets || [['tahun', 'Tahun buku ini'], ['triwulan', 'Triwulan ini'], ['bulan', 'Bulan ini'], ['tahunLalu', 'Tahun lalu']];
+    var aktif = presets.filter(function (x) { var r = X.presetRentang(x[0]); return r.dari === d.dari && r.sampai === d.sampai; })[0];
+    return '<div class="segmen" data-preset>' + presets.map(function (x) { return '<button type="button" data-v="' + x[0] + '" class="' + (aktif && aktif[0] === x[0] ? 'aktif' : '') + '">' + e(x[1]) + '</button>'; }).join('') + '</div>' +
+      '<div class="rentang-tgl"><input class="inp" type="date" data-tgl="dari" value="' + e(d.dari) + '" aria-label="Dari tanggal" style="width:auto"><span class="redup">–</span><input class="inp" type="date" data-tgl="sampai" value="' + e(d.sampai) + '" aria-label="Sampai tanggal" style="width:auto"></div>';
+  };
+  X.pasangRentang = function (ctx) {
+    ctx.on('click', '[data-preset] button', function (b) { X.saring(ctx, X.presetRentang(b.dataset.v)); });
+    ctx.on('change', '[data-tgl]', function (i) { if (!i.value) return; var o = {}; o[i.dataset.tgl] = i.value; X.saring(ctx, o); });
+  };
+  /* tabel laporan keuangan (judul / pos / sub / total; negatif dalam kurung) */
+  X.tabelLap = function (baris, o) {
+    o = o || {};
+    return '<div class="tabel-wadah"><table class="tabel tabel-lap"><thead><tr><th>' + e(o.kolom || 'Pos') + '</th><th class="uang">Rupiah</th></tr></thead><tbody>' + baris.map(function (r) {
+      if (r.k === 'judul') return '<tr class="jdl"><td colspan="2">' + e(r.label) + '</td></tr>';
+      var klik = o.klik && r.kode ? ' class="klik" data-kode="' + e(r.kode) + '"' : '';
+      return '<tr' + (r.k ? ' class="' + r.k + '"' : klik) + '><td' + (r.k ? '' : ' class="pos"') + '>' + e(r.label) + (r.rincian && r.rincian.length > 1 ? '<small class="redup" style="display:block">' + r.rincian.map(function (x) { return e(x.label) + ' ' + e(F.rupiah(x.nilai)); }).join(' · ') + '</small>' : '') + '</td>' +
+        '<td class="uang' + (r.nilai < 0 ? ' negatif' : '') + '">' + (r.nilai == null ? '' : e(F.akun(r.nilai))) + '</td></tr>';
+    }).join('') + '</tbody></table></div>';
+  };
   X.nomorWa = function (hp) { var d = String(hp || '').replace(/\D/g, ''); if (!d) return ''; if (d.charAt(0) === '0') d = '62' + d.slice(1); return d; };
   X.wa = function (hp, teks) { W.open('https://wa.me/' + X.nomorWa(hp) + '?text=' + encodeURIComponent(teks), '_blank', 'noopener'); };
 

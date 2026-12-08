@@ -21,7 +21,7 @@ var SIM = SIM || {};
 
   S.daftar('anggota.list', {
     roles: LIHAT, modul: 'anggota', fn: function (ctx, p) {
-      var q = F.rapikan(p.q).toLowerCase(), st = p.status || 'semua', hal = Math.max(1, Number(p.hal) || 1), per = Math.min(100, Number(p.per) || 20);
+      var q = F.rapikan(p.q).toLowerCase(), st = p.status || 'semua', hal = Math.max(1, Number(p.hal) || 1), per = p.semua ? 5000 : Math.min(100, Number(p.per) || 20);
       var semua = ctx.db.all('Anggota'), saldo = petaSaldo(ctx), akun = {};
       ctx.db.all('Pengguna').forEach(function (u) { if (u.member_id) akun[u.member_id] = Number(u.is_active) === 1; });
       var aktif = 0, non = 0, totalSimp = 0;

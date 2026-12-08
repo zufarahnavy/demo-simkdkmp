@@ -286,7 +286,7 @@ var SIM = SIM || {};
   /* ---------- daftar per jenis (FR-4.1): footer total/saldo otomatis ---------- */
   S.daftar('simpanan.list', {
     roles: ['bendahara'], fn: function (ctx, p) {
-      var jenis = JENIS.indexOf(p.jenis) >= 0 ? p.jenis : 'wajib', q = F.rapikan(p.q).toLowerCase(), bulan = p.bulan || '', hal = Math.max(1, Number(p.hal) || 1), per = 25;
+      var jenis = JENIS.indexOf(p.jenis) >= 0 ? p.jenis : 'wajib', q = F.rapikan(p.q).toLowerCase(), bulan = p.bulan || '', hal = Math.max(1, Number(p.hal) || 1), per = p.semua ? 5000 : 25;
       var ang = {}; ctx.db.all('Anggota').forEach(function (a) { ang[a.id] = a; });
       var bukti = {}; ctx.db.all('Bukti').forEach(function (b) { bukti[b.id] = b; });
       var rows = ctx.db.all('Simpanan').filter(function (r) {

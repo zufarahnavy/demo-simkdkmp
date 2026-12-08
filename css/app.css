@@ -487,3 +487,50 @@ button.peringatan-item { width: 100%; border: 0; background: transparent; text-a
 }
 .tabel tbody tr.salah-baris td:first-child { box-shadow: inset 3px 0 0 var(--danger), 1px 0 0 var(--border-color); }
 .palet-hasil a.sorot { background: var(--fill-hover); }
+
+/* ===== Tahap 2: buku besar, rekonsiliasi, laporan keuangan, likuiditas ===== */
+.g-rekon { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); }
+.rekon-akun { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; text-decoration: none !important; color: inherit; border: 1px solid var(--border-color); transition: border-color .18s, box-shadow .18s, transform .18s; }
+.rekon-akun:hover { border-color: var(--color-primary-soft, var(--border-strong, #9fb6b4)); transform: translateY(-1px); }
+.rekon-akun.aktif { border-color: var(--color-primary); box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-primary) 14%, transparent); }
+.tabel-lap td, .tabel-lap th { height: auto; padding-top: 9px; padding-bottom: 9px; }
+.tabel-lap td.pos { padding-left: 30px; }
+.tabel-lap tr.jdl td { background: var(--fill-subtle); font: 700 .6875rem/1.4 var(--font-body); letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); padding-top: 14px; }
+.tabel-lap tr.sub td { font-weight: 700; border-top: 1px solid var(--border-strong, var(--border-color)); }
+.tabel-lap tr.tot td { font-weight: 800; border-top: 1.5px solid var(--text-primary); border-bottom: 3px double var(--text-primary); background: color-mix(in srgb, var(--color-primary) 5%, transparent); }
+.tabel-lap td.uang { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.tabel-lap td.negatif { color: var(--text-secondary, var(--text-primary)); }
+.tabel-lap tr.klik:hover td { background: var(--fill-hover); }
+.lap-lembar { max-width: 860px; }
+.lap-kop { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; padding: 18px 20px 12px; border-bottom: 1px solid var(--border-color); }
+.lap-kop h2 { font-size: 1.0625rem; } .lap-kop p { color: var(--text-muted); font-size: .8125rem; margin-top: 2px; }
+.uji-item { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 12px 16px; border-bottom: 1px solid var(--border-color); }
+.uji-item:last-child { border-bottom: 0; }
+.uji-item .nilai-uji { text-align: right; font-variant-numeric: tabular-nums; font-size: .8125rem; white-space: nowrap; }
+.calk-bagian { padding: 16px 20px; border-bottom: 1px solid var(--border-color); }
+.calk-bagian:last-child { border-bottom: 0; }
+.calk-bagian h3 { font-size: .9375rem; margin-bottom: 6px; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.calk-bagian p { color: var(--text-secondary, var(--text-primary)); line-height: 1.65; white-space: pre-wrap; }
+.calk-bagian textarea { width: 100%; min-height: 120px; }
+.rasio-kartu { display: flex; flex-direction: column; gap: 8px; }
+.rasio-kartu .angka-besar { font: 800 1.75rem/1.1 var(--font-display, var(--font-body)); font-variant-numeric: tabular-nums; letter-spacing: -.02em; }
+.rasio-bar { position: relative; height: 8px; border-radius: 99px; background: var(--fill-subtle); overflow: hidden; }
+.rasio-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 99px; background: var(--color-primary); transition: width .5s cubic-bezier(.2, .8, .2, 1); }
+.rasio-bar .batas { position: absolute; top: -3px; bottom: -3px; width: 2px; background: var(--danger); border-radius: 2px; }
+.tahun-baris { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 18px 20px; border-bottom: 1px solid var(--border-color); }
+.tahun-baris:last-child { border-bottom: 0; }
+.daftar-cek { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+.daftar-cek span { display: flex; gap: 6px; align-items: flex-start; font-size: .8125rem; color: var(--text-muted); }
+.rinci-baris { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) 40px; gap: 8px; align-items: center; }
+.matriks td:not(:first-child), .matriks th:not(:first-child) { text-align: right; white-space: nowrap; }
+.matriks tr.sub td { font-weight: 700; } .matriks tr.tot td { font-weight: 800; border-top: 1.5px solid var(--text-primary); }
+@media (max-width: 767px) {
+  .tabel-lap td.pos { padding-left: 18px; }
+  .tahun-baris { grid-template-columns: minmax(0, 1fr); }
+  .lap-kop { padding: 14px; }
+  .rinci-baris { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 40px; }
+}
+.kartu > .kartu-kepala.pad { padding: var(--pad) var(--pad) 8px; margin-bottom: 0; }
+.kartu > .pad:not(.kartu-kepala) { padding: var(--pad); }
+.tabel tr.sorot-baris td { background: color-mix(in srgb, var(--warning, #b7791f) 7%, transparent); }
+.matriks td { height: 44px; }

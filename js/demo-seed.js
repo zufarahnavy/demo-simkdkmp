@@ -86,7 +86,35 @@ var SIM = SIM || {};
         /* hibah & mutasi */
         /* pendapatan jasa layanan (agen PPOB & titip bayar) — agar SHU berjalan realistis */
         if (hariAkhir >= 28) aksi('kas.transaksi', { arah: 'masuk', tanggal: tgl(28), sumber_dana: 'bank', akun_lawan: '4110', jumlah: 1050000 + pilih(8) * 75000, uraian: 'Fee layanan PPOB dan titip bayar anggota', pihak: 'Mitra PPOB', persetujuan_lengkap: true });
-        if (m === 2) aksi('kas.transaksi', { arah: 'masuk', tanggal: tgl(15), sumber_dana: 'bank', akun_lawan: '3140', jumlah: 15000000, uraian: 'Hibah dana penguatan modal', pihak: 'Pemerintah Kota Bontang', persetujuan_lengkap: true });
+        if (m === 2) aksi('hibah.simpan', { sumber_hibah: 'Pemerintah Kota Bontang', penanggung: 'Kepala Dinas Koperasi dan UKM', tanggal: tgl(15), jenis: 'dana', tujuan: 'bank', nilai: 15000000, keterangan: 'Penguatan modal koperasi', persetujuan_lengkap: true });
+        /* Tahap 2: hibah barang, aset, gerai (persediaan per barang), pinjaman anggota (kartu piutang) */
+        if (m === 1) aksi('hibah.simpan', { sumber_hibah: 'Kelurahan Tanjung Laut Indah', penanggung: 'Lurah Tanjung Laut Indah', tanggal: tgl(20), jenis: 'barang', keterangan: 'Perlengkapan kantor koperasi', persetujuan_lengkap: true,
+          barang: [{ nama: 'Laptop operasional', nilai: 9500000, jumlah_unit: '1 unit', kondisi: 'Baik', lokasi: 'Kantor koperasi' }, { nama: 'Lemari arsip besi', nilai: 3200000, jumlah_unit: '1 unit', kondisi: 'Baik', lokasi: 'Kantor koperasi' }] });
+        if (m === 3) aksi('aset.simpan', { nama_aset: 'Printer thermal kasir', tanggal: tgl(9), nilai: 1800000, sumber_dana: 'bank', kondisi: 'Baik', lokasi: 'Gerai', pemegang: 'Mastono', pihak: 'Toko Komputer Bontang', persetujuan_lengkap: true });
+        if (m === 4) {
+          var brg = [['Beras 5 kg', 'karung'], ['Minyak goreng 2 L', 'pouch'], ['Gula pasir 1 kg', 'pak']].map(function (x) { return aksi('barang.simpan', { nama: x[0], satuan: x[1] }).id; });
+          S.Demo._brg = brg;
+          aksi('kas.transaksi', { arah: 'keluar', tanggal: tgl(8), sumber_dana: 'bank', akun_lawan: '1140', jumlah: 6000000, uraian: 'Pembelian stok gerai', pihak: 'Distributor Sembako Bontang', persetujuan_lengkap: true,
+            rincian: [{ ref: brg[0], jumlah: 3500000 }, { ref: brg[1], jumlah: 1600000 }, { ref: brg[2], jumlah: 900000 }] });
+        }
+        if (m === 6 || m === 9) {
+          var bg = S.Demo._brg, jual = m === 6 ? [1900000, 800000, 500000] : [1200000, 600000, 300000], hpp = jual.map(function (x) { return Math.round(x * 0.82 / 1000) * 1000; });
+          var tJ = jual.reduce(function (a, x) { return a + x; }, 0), tH = hpp.reduce(function (a, x) { return a + x; }, 0);
+          aksi('jurnal.posting', { tanggal: tgl(22), uraian: 'Penjualan gerai kepada anggota, tunai (rekap bulan ' + F.periodeLabel(per, true) + ')', pihak: 'Anggota', persetujuan_lengkap: true,
+            baris: [{ kode_akun: '1110', debit: tJ }, { kode_akun: '4120', kredit: tJ }, { kode_akun: '5100', debit: tH }].concat(hpp.map(function (x, i) { return { kode_akun: '1140', kredit: x, ref_pembantu: bg[i] }; })) });
+        }
+        if (m === 5) {
+          var pj = function (nama) { return anggota.filter(function (a) { return NAMA[a.i] === nama; })[0].id; };
+          S.Demo._pj = [pj('Wati Susilawati'), pj('Darto'), pj('Yanto Prasetyo')];
+          aksi('kas.transaksi', { arah: 'keluar', tanggal: tgl(10), sumber_dana: 'bank', akun_lawan: '1130', jumlah: 8000000, uraian: 'Pinjaman kepada anggota (3 peminjam)', pihak: 'Anggota', persetujuan_lengkap: true,
+            rincian: [{ ref: S.Demo._pj[0], jumlah: 3000000 }, { ref: S.Demo._pj[1], jumlah: 3000000 }, { ref: S.Demo._pj[2], jumlah: 2000000 }] });
+        }
+        if (m === 8) {      /* angsuran tanpa rincian di jurnal; kartu diisi manual — kartu Yanto salah catat (contoh rekonsiliasi, seperti LKP) */
+          var ang8 = aksi('jurnal.posting', { tanggal: tgl(11), uraian: 'Angsuran pinjaman anggota, tunai: pokok dan jasa', pihak: 'Peminjam', persetujuan_lengkap: true, baris: [{ kode_akun: '1110', debit: 2400000 }, { kode_akun: '1130', kredit: 2000000 }, { kode_akun: '4110', kredit: 400000 }] });
+          [[0, 800000], [1, 800000], [2, 500000]].forEach(function (x) { aksi('bp.simpan', { kode: '1130', pembantu_id: S.Demo._pj[x[0]], tanggal: tgl(11), jenis: 'manual', keterangan: 'Angsuran pokok (' + ang8.no_bukti + ')', kredit: x[1], bukti: ang8.no_bukti }); });
+        }
+        if (m === 10) aksi('jurnal.posting', { tanggal: tgl(11), uraian: 'Angsuran pinjaman anggota, tunai: pokok dan jasa', pihak: 'Peminjam', persetujuan_lengkap: true, baris: [{ kode_akun: '1110', debit: 2400000 },
+          { kode_akun: '1130', kredit: 800000, ref_pembantu: S.Demo._pj[0] }, { kode_akun: '1130', kredit: 800000, ref_pembantu: S.Demo._pj[1] }, { kode_akun: '1130', kredit: 400000, ref_pembantu: S.Demo._pj[2] }, { kode_akun: '4110', kredit: 400000 }] });
         if (hariAkhir >= 26) { var sk = aksi('kas.harian', { dari: tgl(26), sampai: tgl(26) }).saldo_kas; if (sk > 9000000) aksi('kas.mutasi', { arah: 'setor_bank', tanggal: tgl(26), jumlah: Math.floor((sk - 5000000) / 1000000) * 1000000, uraian: 'Setor tunai ke rekening bank koperasi', persetujuan_lengkap: true }); }
         /* contoh koreksi: LKP — ongkos angkut dibayar tunai, tercatat kredit Bank → koreksi Debit 1120, Kredit 1110 */
         if (m === 4) {
@@ -99,6 +127,10 @@ var SIM = SIM || {};
           aksi('jurnal.nonaktifkan', { id: dobelInput.id, alasan: 'Transaksi terinput dua kali' });
         }
       }
+      /* kebijakan likuiditas (contoh jawaban LKP, ditetapkan Pengurus) */
+      aksi('likuiditas.simpan', { saldo_kas_minimum: 10000000, kebijakan_minimum: 'Aset likuid dijaga di atas 21% dari utang lancar dan di atas 15% dari total aset.', dasar: 'Setara simpanan sukarela yang dapat ditarik anggota sewaktu-waktu; ditetapkan Pengurus.',
+        dokumen_pendukung: 'Daftar simpanan sukarela, daftar utang bunga, laporan posisi keuangan, dan bukti transaksi.', kebijakan_cadangan: 'Ditetapkan Pengurus sebagai kebijakan internal sesuai simpanan yang dapat ditarik.',
+        kebijakan_penghimpunan: 'Menghimpun simpanan anggota dengan jasa yang wajar dan menjaga agar simpanan sukarela tidak ditarik serentak.', kebijakan_penempatan: 'Menyalurkan dana yang belum terpakai menjadi pinjaman anggota secara bertahap agar berputar dan menghasilkan jasa.' });
       /* akun login anggota contoh */
       var siti = anggota[0];
       env.lock(function () {

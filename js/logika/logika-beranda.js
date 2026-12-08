@@ -63,9 +63,7 @@ var SIM = SIM || {};
       var tumbuh = [];
       for (var j = 5; j >= 0; j--) { var pj = F.tambahBulan(ini, -j), sj = J.saldo(ctx, pj); tumbuh.push({ periode: pj, label: F.periodeLabel(pj).slice(0, 3), pokok: sj[AK.POKOK] || 0, wajib: sj[AK.WAJIB] || 0, sukarela: sj[AK.SUKARELA] || 0 }); }
       /* likuiditas (FR-10.2; batas bawaan LKP) */
-      var utang = jumlahKategori(ctx, s, 'liabilitas', function (a) { return Number(a.lancar) === 1; });
-      var lancar = jumlahKategori(ctx, s, 'aset', function (a) { return Number(a.lancar) === 1; }), persediaan = s['1140'] || 0;
-      var rasio = utang > 0 ? { cash: Math.round((kas + bank) / utang * 1000) / 10, current: Math.round(lancar / utang * 1000) / 10, quick: Math.round((lancar - persediaan) / utang * 1000) / 10 } : null;
+      var lk = S.Laporan.likuiditas(ctx, ctx.hariIni), rasio = lk.rekap.utang_lancar > 0 ? { cash: lk.rasio.cash.nilai, current: lk.rasio.current.nilai, quick: lk.rasio.quick.nilai } : null, persediaan = lk.rekap.persediaan;
       var komposisi = [['Kas', kas], ['Bank', bank], ['Piutang neto', (s['1130'] || 0) - (s['1131'] || 0)], ['Persediaan', persediaan], ['Aset tetap', s['1150'] || 0]].filter(function (x) { return x[1] > 0; })
         .map(function (x) { return { label: x[0], nilai: x[1], persen: aset > 0 ? Math.round(x[1] / aset * 1000) / 10 : 0 }; });
       /* transaksi terbaru */
@@ -101,7 +99,7 @@ var SIM = SIM || {};
         simpanan: { pokok: s[AK.POKOK] || 0, wajib: s[AK.WAJIB] || 0, sukarela: s[AK.SUKARELA] || 0, tumbuh: tumbuh },
         anggota: { aktif: aktif, total: anggota.length, baru_minggu: anggota.filter(function (a) { return a.tanggal_masuk >= minggu; }).length, terbaru: baru.slice(0, 6).map(function (a) { return { id: a.id, nama: a.nama, no_anggota: a.no_anggota }; }) },
         kepatuhan: { persen: due ? Math.round(lunas / due * 1000) / 10 : null, lunas: lunas, wajib: due, penunggak: penunggak },
-        rasio: rasio, batas_rasio: { cash: 21, current: 125, quick: 100 },
+        rasio: rasio, batas_rasio: lk.batas, dana_dipinjamkan: lk.dana_dipinjamkan,
         aset: { total: aset, hibah: s[AK.HIBAH] || 0, komposisi: komposisi },
         terbaru: terbaru, peringatan: pr
       };
@@ -150,15 +148,15 @@ var SIM = SIM || {};
     if (u.role === 'anggota') return S.MENU_ANGGOTA.map(function (m) { return { id: m.id, label: m.label, ikon: m.ikon, grup: 'utama' }; });
     var hak = S.setelan(ctx, 'hak_pengurus'), atur = S.TemaAktif(ctx).menu, bawaan = {};
     S.MENU_BAWAAN.forEach(function (m) { bawaan[m.id] = m; });
-    var syaratPengurus = { beranda: 'dashboard', anggota: 'anggota', laporan: 'laporan', bantuan: '' };   // Dokumen untuk Pengurus menyusul bersama laporan (Tahap 2)
+    var syaratPengurus = { beranda: 'dashboard', anggota: 'anggota', laporan: 'laporan', bantuan: '' };
     return S.Tema.validasiMenu(atur).filter(function (m) {
       var b = bawaan[m.id]; if (!b || b.peran.indexOf(u.role) < 0 || !m.tampil) return false;
       if (u.role === 'pengurus') { var syarat = syaratPengurus[m.id]; if (syarat === undefined) return false; if (syarat && !hak[syarat]) return false; }
       return true;
     }).map(function (m) {
       var b = bawaan[m.id], anak = b.anak || null;
-      if (anak && u.role === 'pengurus') anak = anak.filter(function (c) { return c[0] !== 'galeri-ktp' || hak.ktp; });
-      return { id: m.id, label: m.label, ikon: m.ikon, grup: m.grup, anak: anak, tahap: b.tahap || 0 };
+      if (anak) anak = anak.filter(function (c) { return (!c[2] || c[2].indexOf(u.role) >= 0) && (u.role !== 'pengurus' || c[0] !== 'galeri-ktp' || hak.ktp); }).map(function (c) { return [c[0], c[1]]; });
+      return { id: m.id, label: m.label, ikon: m.ikon, grup: m.grup, anak: anak && anak.length ? anak : null, tahap: b.tahap || 0 };
     });
   };
   S.daftar('auth.boot', {
@@ -167,6 +165,7 @@ var SIM = SIM || {};
       var hasil = { me: S.Auth.me(ctx, u), menu: S.menuPeran(ctx, u), nav_bawah: S.NAV_BAWAH[u.role], tema_versi: tema.versi,
         koperasi: { nama: prof.nama, nama_singkat: (tema.token.identitas && tema.token.identitas.nama_singkat) || prof.nama_singkat },
         waktu: ctx.waktu, hari_ini: ctx.hariIni };
+      if (u.role !== 'anggota') hasil.tahun_buku = { awal: tb.awal, akhir: tb.akhir, tanggal_mulai: tb.tanggal_mulai };
       if (u.role === 'bendahara') {
         hasil.setelan = { simpanan: S.setelan(ctx, 'simpanan'), mode: S.setelan(ctx, 'mode'), tanggal_mulai: tb.tanggal_mulai, ktp_maks_mb: S.setelan(ctx, 'keamanan').ktp_maks_mb };
         hasil.notif = ctx.db.all('Bukti').filter(function (b) { return b.status === 'posted' && Number(b.persetujuan_lengkap) !== 1 && b.kelompok !== 'saldo_awal'; }).length + (tb.tanggal_mulai ? 0 : 1);

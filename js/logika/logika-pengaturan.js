@@ -41,7 +41,12 @@ var SIM = SIM || {};
     login: function (v) { var id = (v.identitas || []).filter(function (x) { return ['no_anggota', 'nik', 'username'].indexOf(x) >= 0; }); S.wajib(id.length, 'Pilih minimal satu identitas login anggota.'); return { identitas: id }; },
     keamanan: function (v) { return { kunci_gagal: angka(v.kunci_gagal, 3, 10, 'Batas gagal login'), kunci_menit: angka(v.kunci_menit, 5, 120, 'Lama kunci'), sesi_jam: angka(v.sesi_jam, 1, 24, 'Masa sesi'), sesi_idle_menit: angka(v.sesi_idle_menit, 5, 120, 'Batas tidak aktif'), ktp_maks_mb: angka(v.ktp_maks_mb, 1, 10, 'Batas foto KTP') }; },
     hak_pengurus: function (v) { return { dashboard: !!v.dashboard, anggota: !!v.anggota, ktp: !!v.ktp, laporan: !!v.laporan }; },
-    dokumen: function (v) { return { struk_lebar: [58, 80].indexOf(Number(v.struk_lebar)) >= 0 ? Number(v.struk_lebar) : 80 }; }
+    dokumen: function (v) { return { struk_lebar: [58, 80].indexOf(Number(v.struk_lebar)) >= 0 ? Number(v.struk_lebar) : 80 }; },
+    laporan: function (v, lama) {
+      var pct = Number(String(v.penyisihan_pct == null ? lama.penyisihan_pct : v.penyisihan_pct).replace(',', '.'));
+      S.wajib(pct >= 0 && pct <= 100, 'Persentase penyisihan 0–100%.', 'penyisihan_pct');
+      return { dasar: F.rapikan(v.dasar, 80) || 'SAK EMKM', penyisihan_pct: Math.round(pct * 100) / 100, kota: F.rapikan(v.kota, 40) || lama.kota || 'Bontang' };
+    }
   };
 
   S.daftar('setelan.get', {

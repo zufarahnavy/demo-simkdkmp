@@ -21,14 +21,23 @@ var SIM = SIM || {};
     bkm: { nama: 'Bukti Kas Masuk (BKM)', grup: 'Bukti Jurnal', ukuran: 'A5', nyata: true },
     bkk: { nama: 'Bukti Kas Keluar (BKK)', grup: 'Bukti Jurnal', ukuran: 'A5', nyata: true },
     bm: { nama: 'Bukti Memorial (BM)', grup: 'Bukti Jurnal', ukuran: 'A5', nyata: true },
-    bast: { nama: 'BAST Hibah', grup: 'Aset & Hibah', ukuran: 'A4', tahap: 2 },
-    inventaris: { nama: 'Kartu Inventaris Aset', grup: 'Aset & Hibah', ukuran: 'A5', tahap: 2 },
+    bast: { nama: 'BAST Hibah', grup: 'Aset & Hibah', ukuran: 'A4', nyata: true },
+    inventaris: { nama: 'Kartu Inventaris Aset', grup: 'Aset & Hibah', ukuran: 'A5', nyata: true },
+    lap_phu: { nama: 'Laporan Perhitungan Hasil Usaha', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
+    lap_posisi: { nama: 'Laporan Posisi Keuangan', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
+    lap_ekuitas: { nama: 'Laporan Perubahan Ekuitas', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
+    lap_aruskas: { nama: 'Laporan Arus Kas', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
+    lap_calk: { nama: 'Catatan atas Laporan Keuangan', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
+    lap_lajur: { nama: 'Neraca Lajur', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
+    lap_neraca_saldo: { nama: 'Neraca Saldo', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
+    lap_likuiditas: { nama: 'Laporan Likuiditas kepada Pengurus', grup: 'Laporan Keuangan', ukuran: 'A4', nyata: true, laporan: true },
     pencairan: { nama: 'Tanda Terima Pencairan Pinjaman', grup: 'Unit Usaha', ukuran: 'A5', tahap: 3 },
     angsuran: { nama: 'Kwitansi Angsuran Pinjaman', grup: 'Unit Usaha', ukuran: 'A5', tahap: 3 },
     struk: { nama: 'Nota / Struk Penjualan Gerai', grup: 'Unit Usaha', ukuran: 'struk', tahap: 3 },
     bukti_potong: { nama: 'Bukti Potong Bunga Simpanan', grup: 'Pajak', ukuran: 'A5', tahap: 3 }
   };
-  D.LAPORAN = [['phu', 'Perhitungan Hasil Usaha'], ['posisi', 'Posisi Keuangan'], ['ekuitas', 'Perubahan Ekuitas'], ['aruskas', 'Arus Kas'], ['calk', 'CALK'], ['likuiditas', 'Laporan Likuiditas'], ['shu', 'Usulan Pembagian SHU'], ['pajak', 'Kewajiban Pajak']];
+  D.LAPORAN = [['shu', 'Usulan Pembagian SHU'], ['pajak', 'Kewajiban Pajak']];   // Tahap 3
+  D.PERINGATAN_UJI = 'PERINGATAN: ada uji keterkaitan antarlaporan yang belum cocok. Periksa sebelum laporan disahkan.';
   D.UKURAN = { A4: { lebar: 210, tinggi: 297, margin: 14 }, A5: { lebar: 148, tinggi: 210, margin: 10 }, struk: { lebar: 80, tinggi: 0, margin: 4 } };
   D.JENIS_SIMPANAN = { pokok: 'Simpanan Pokok', wajib: 'Simpanan Wajib', sukarela: 'Simpanan Sukarela' };
   D.SUMBER = { kas: 'Kas Tunai', bank: 'Bank' };
@@ -87,13 +96,13 @@ var SIM = SIM || {};
         meta: [['Pemberi hibah', d.pemberi], ['Penerima', profil.nama], ['Jenis hibah', d.jenis === 'barang' ? 'Barang' : 'Dana'], ['Dicatat ke', d.tujuan]],
         tabel: { kolom: [{ l: 'No' }, { l: 'Uraian' }, { l: 'Jumlah' }, { l: 'Nilai', uang: 1 }], baris: d.rincian.map(function (r, i) { return [i + 1, r.uraian, r.jumlah, r.nilai]; }), total: ['', 'Total nilai', '', d.nilai] },
         jumlah: d.nilai, ttd: [{ peran: 'Pihak Pertama', nama: d.pemberi_nama }, { peran: 'Pihak Kedua, ' + (profil.ttd_pembuat_jabatan || 'Bendahara'), nama: profil.ttd_pembuat }, { peran: 'Mengetahui, ' + (profil.ttd_pengurus_jabatan || 'Ketua'), nama: profil.ttd_pengurus }],
-        status: 'sah', verifikasi: d.kode_verifikasi };
+        status: d.status || 'sah', verifikasi: d.kode_verifikasi };
     },
     inventaris: function (d, profil) {
       return { judul: 'KARTU INVENTARIS ASET', nomor: d.kode, tanggal: d.tanggal, labelNomor: 'Kode aset', labelTanggal: 'Tanggal perolehan',
         meta: [['Nama aset', d.nama], ['Sumber dana', d.sumber], ['Kondisi', d.kondisi], ['Lokasi', d.lokasi], ['Keterangan', d.keterangan]],
         tabel: { kolom: [{ l: 'Uraian' }, { l: 'Nilai', uang: 1 }], baris: [['Nilai perolehan', d.nilai]] }, jumlah: d.nilai,
-        ttd: ttd3(profil, { peran: 'Pemegang aset', nama: d.pemegang }), status: 'sah', verifikasi: d.kode_verifikasi };
+        ttd: ttd3(profil, { peran: 'Pemegang aset', nama: d.pemegang }), status: d.status || 'sah', verifikasi: d.kode_verifikasi };
     },
     pencairan: function (d, profil) {
       return { judul: 'TANDA TERIMA PENCAIRAN PINJAMAN', nomor: d.no_bukti, tanggal: d.tanggal,
@@ -122,6 +131,48 @@ var SIM = SIM || {};
         status: 'sah', verifikasi: d.kode_verifikasi };
     }
   };
+  /* ---------- laporan keuangan (5.9, 5.10) ---------- */
+  function periodeLap(d) { return F.tanggal(d.dari, 'panjang') + ' – ' + F.tanggal(d.sampai, 'panjang'); }
+  function ttdLap(profil) { return [{ peran: 'Dibuat oleh, ' + (profil.ttd_pembuat_jabatan || 'Bendahara'), nama: profil.ttd_pembuat || '' }, { peran: 'Mengetahui, ' + (profil.ttd_pengurus_jabatan || 'Ketua'), nama: profil.ttd_pengurus || '' }]; }
+  function barisLap(rows) { return rows.map(function (r) { return { sel: [r.label, r.nilai == null ? '' : r.nilai], k: r.k || '' }; }); }
+  function lap(judul, d, profil, isi) {
+    return Object.assign({ judul: judul, nomor: d.dari ? periodeLap(d) : F.tanggal(d.sampai || d.per, 'panjang'), labelNomor: d.dari ? 'Periode' : 'Per tanggal', tanggal: d.sampai || d.per, labelTanggal: 'Disusun per',
+      tanpaTerbilang: true, ttd: ttdLap(profil), status: 'sah', verifikasi: '', peringatan: d.uji_lolos === false ? D.PERINGATAN_UJI : '' }, isi);
+  }
+  bentuk.lap_phu = function (d, profil) { return lap('LAPORAN PERHITUNGAN HASIL USAHA', d, profil, { tabel: { kolom: [{ l: 'Pos' }, { l: 'Rupiah', uang: 2 }], baris: barisLap(d.phu.baris) } }); };
+  bentuk.lap_posisi = function (d, profil) { return lap('LAPORAN POSISI KEUANGAN', { sampai: d.sampai, uji_lolos: d.uji_lolos }, profil, { tabel: { kolom: [{ l: 'Pos' }, { l: 'Rupiah', uang: 2 }], baris: barisLap(d.posisi.baris) } }); };
+  bentuk.lap_ekuitas = function (d, profil) {
+    return lap('LAPORAN PERUBAHAN EKUITAS', d, profil, { tabel: { kecil: true, kolom: [{ l: 'Keterangan' }].concat(d.ekuitas.kolom.map(function (k) { return { l: k.label, uang: 2 }; })), baris: d.ekuitas.baris.map(function (r) { return { sel: [r.label].concat(r.nilai), k: r.k || '' }; }) } });
+  };
+  bentuk.lap_aruskas = function (d, profil) { return lap('LAPORAN ARUS KAS', d, profil, { catatan: 'Disusun dengan metode langsung.', tabel: { kolom: [{ l: 'Kegiatan' }, { l: 'Rupiah', uang: 2 }], baris: barisLap(d.aruskas.baris) } }); };
+  bentuk.lap_calk = function (d, profil) { return lap('CATATAN ATAS LAPORAN KEUANGAN', d, profil, { bagian: d.calk.map(function (c) { return { judul: c.bagian + '. ' + c.judul, teks: c.isi }; }) }); };
+  bentuk.lap_lajur = function (d, profil) {
+    var t = d.lajur.total;
+    return lap('NERACA LAJUR', d, profil, { tabel: { kecil: true, kolom: [{ l: 'Akun' }, { l: 'Sebelum D', uang: 2 }, { l: 'Sebelum K', uang: 2 }, { l: 'Penyesuaian D', uang: 2 }, { l: 'Penyesuaian K', uang: 2 }, { l: 'Sesudah D', uang: 2 }, { l: 'Sesudah K', uang: 2 }],
+      baris: d.lajur.baris.map(function (r) { return { sel: [(r.kode ? r.kode + ' ' : '') + r.nama, r.sd, r.sk, r.pd, r.pk, r.ad, r.ak] }; }), total: ['Jumlah', t.sd, t.sk, t.pd, t.pk, t.ad, t.ak] } });
+  };
+  bentuk.lap_neraca_saldo = function (d, profil) {
+    return lap('NERACA SALDO' + (d.mode === 'sebelum_penutup' ? ' (SEBELUM TUTUP BUKU)' : d.ditutup ? ' (SETELAH TUTUP BUKU)' : ''), { per: d.per }, profil, { tabel: { kolom: [{ l: 'Kode' }, { l: 'Nama akun' }, { l: 'Debit', uang: 2 }, { l: 'Kredit', uang: 2 }],
+      baris: d.baris.map(function (r) { return [r.kode, r.nama, r.debit, r.kredit]; }), total: ['', 'Jumlah', d.total_debit, d.total_kredit] } });
+  };
+  bentuk.lap_likuiditas = function (d, profil) {
+    var r = d.rekap, ras = d.rasio, k = d.kebijakan || {}, rp = function (x) { return x == null ? 'Belum ditetapkan' : F.rupiah(x); };
+    function rasioBaris(nama, rumus, x) { return [nama, rumus, x.nilai == null ? 'Tidak dapat dihitung' : F.persen(x.nilai, 2), '> ' + String(x.batas).replace('.', ',') + '%', x.kesimpulan]; }
+    return lap('LAPORAN LIKUIDITAS KEPADA PENGURUS', { per: d.per }, profil, {
+      bagian: [
+        { judul: '1. Rekap data keuangan', tabel: { kolom: [{ l: 'Pos' }, { l: 'Rupiah', uang: 1 }], baris: [['Kas', r.kas], ['Bank', r.bank], ['Aset likuid (Kas + Bank)', r.aset_likuid], ['Piutang pinjaman anggota (neto)', r.piutang_neto], ['Persediaan barang gerai', r.persediaan], ['Aset lancar', r.aset_lancar], ['Utang lancar', r.utang_lancar], ['Total aset', r.total_aset], ['Total liabilitas', r.total_liabilitas], ['Total ekuitas', r.total_ekuitas], ['Partisipasi bruto (tahun berjalan)', r.partisipasi_bruto], ['SHU sebelum pajak (tahun berjalan)', r.shu_sebelum_pajak]] } },
+        { judul: '2. Tiga rasio likuiditas', tabel: { kecil: true, kolom: [{ l: 'Rasio' }, { l: 'Rumus' }, { l: 'Angka' }, { l: 'Batas' }, { l: 'Kesimpulan' }], baris: [rasioBaris('Cash Ratio', '(Kas + Bank) ÷ utang lancar', ras.cash), rasioBaris('Current Ratio', 'Aset lancar ÷ utang lancar', ras.current), rasioBaris('Quick Ratio', '(Aset lancar − persediaan) ÷ utang lancar', ras.quick)] } },
+        { judul: '3. Dana menganggur dan dana yang dapat dipinjamkan', tabel: { kolom: [{ l: 'Langkah' }, { l: 'Rupiah' }], baris: [['Aset likuid', F.rupiah(r.aset_likuid)], ['Saldo kas minimum (ditetapkan Pengurus)', rp(d.saldo_kas_minimum)], ['Dana menganggur', rp(d.dana_menganggur)], ['Kewajiban jatuh tempo 1 bulan', F.rupiah(d.kewajiban_1_bulan)], ['Dana yang dapat dipinjamkan', rp(d.dana_dipinjamkan)]] } },
+        { judul: '4. Kebijakan likuiditas', tabel: { kolom: [{ l: 'Butir' }, { l: 'Isian' }], baris: [['Kebijakan likuiditas minimum', k.kebijakan_minimum || '-'], ['Dasar penetapan saldo kas minimum', k.dasar || '-'], ['Dokumen pendukung kewajiban', k.dokumen_pendukung || '-'], ['Kebutuhan cadangan (reserve)', k.kebijakan_cadangan || '-'], ['Kebijakan penghimpunan dana', k.kebijakan_penghimpunan || '-'], ['Kebijakan penempatan dana', k.kebijakan_penempatan || '-']] } },
+        { judul: '5. Aset produktif dan liabilitas sensitif jasa', tabel: { kolom: [{ l: 'Kelompok' }, { l: 'Pos' }, { l: 'Rupiah', uang: 1 }], baris: d.produktif.map(function (x) { return ['Aset produktif', x.nama, x.nilai]; }).concat(d.sensitif.map(function (x) { return ['Liabilitas sensitif jasa', x.nama, x.nilai]; })) } },
+        { judul: '6. Ringkasan', teks: d.laporan.ringkasan }, { judul: '7. Evaluasi', teks: d.laporan.evaluasi }, { judul: '8. Usulan tindakan', teks: d.laporan.usulan }
+      ], ttd: [{ peran: profil.ttd_pembuat_jabatan || 'Bendahara', nama: profil.ttd_pembuat || '' }, { peran: 'Diterima, ' + (profil.ttd_pengurus_jabatan || 'Ketua'), nama: profil.ttd_pengurus || '' }] });
+  };
+  /* tabel umum (ekspor PDF/cetak 7 tabel): { judul, sub, kolom, baris, total } */
+  bentuk.tabel = function (d, profil) {
+    return { judul: d.judul, nomor: d.sub || '', labelNomor: 'Filter', tanggal: d.tanggal, labelTanggal: 'Dicetak', tanpaTerbilang: true, status: 'sah', verifikasi: '',
+      tabel: { kecil: d.kolom.length > 5, kolom: d.kolom, baris: d.baris, total: d.total }, ttd: [{ peran: profil.ttd_pembuat_jabatan || 'Bendahara', nama: profil.ttd_pembuat || '' }] };
+  };
   bentuk.bkm = bentuk.bkk = bentuk.bm = bentuk.bukti;
   D.lembar = function (jenis, data, profil) { return bentuk[jenis](data, profil || S.SETELAN_BAWAAN.profil); };
 
@@ -144,8 +195,40 @@ var SIM = SIM || {};
       case 'struk': return { no_bukti: 'BKM-220', tanggal: t, anggota: ang, item: [{ nama: 'Beras 5 kg', qty: 1, harga: 78000 }, { nama: 'Minyak goreng 2 L', qty: 2, harga: 36000 }, { nama: 'Gula pasir 1 kg', qty: 1, harga: 17500 }], bayar: 170000, kode_verifikasi: kode };
       case 'bukti_potong': return { no_bukti: 'BP/2026/0012', tanggal: t, anggota: ang, periode: '2026-11', tarif: 10, bunga: 300000, pajak: 30000, kode_verifikasi: kode };
     }
+    if (/^lap_/.test(jenis)) return contohLaporan(jenis);
     return null;
   };
+  /* contoh laporan = angka soal LKP KDKMP Sukamaju tahun 2025 (koperasi rekaan untuk latihan) */
+  function contohLaporan(jenis) {
+    var jt = function (x) { return x * 1e6; }, d = { dari: '2025-01-01', sampai: '2025-12-31', uji_lolos: true };
+    d.phu = { baris: [{ label: 'Partisipasi jasa pinjaman anggota', nilai: jt(2) }, { label: 'Partisipasi penjualan barang gerai', nilai: jt(15) }, { label: 'Jumlah partisipasi bruto', nilai: jt(17), k: 'sub' }, { label: 'Harga pokok penjualan', nilai: -jt(10) },
+      { label: 'Partisipasi neto', nilai: jt(7), k: 'sub' }, { label: 'Beban bunga simpanan sukarela', nilai: -500000 }, { label: 'Beban operasional', nilai: -jt(3) }, { label: 'Beban penyisihan kerugian piutang', nilai: -300000 }, { label: 'SHU sebelum pajak', nilai: 3200000, k: 'tot' }] };
+    d.posisi = { baris: [{ label: 'Aset', k: 'judul' }, { label: 'Kas dan setara kas', nilai: jt(32) }, { label: 'Piutang pinjaman anggota', nilai: jt(15) }, { label: 'Penyisihan kerugian piutang', nilai: -300000 }, { label: 'Persediaan barang gerai', nilai: jt(2) }, { label: 'Aset tetap/inventaris', nilai: 0 },
+      { label: 'Total aset', nilai: 48700000, k: 'tot' }, { label: 'Liabilitas', k: 'judul' }, { label: 'Utang bunga simpanan', nilai: 500000 }, { label: 'Simpanan sukarela anggota', nilai: jt(10) }, { label: 'Total liabilitas', nilai: 10500000, k: 'sub' },
+      { label: 'Ekuitas', k: 'judul' }, { label: 'Simpanan pokok', nilai: jt(10) }, { label: 'Simpanan wajib', nilai: jt(5) }, { label: 'Modal hibah', nilai: jt(20) }, { label: 'SHU belum dibagi', nilai: 0 }, { label: 'SHU tahun berjalan', nilai: 3200000 },
+      { label: 'Total ekuitas', nilai: 38200000, k: 'sub' }, { label: 'Total liabilitas dan ekuitas', nilai: 48700000, k: 'tot' }] };
+    d.ekuitas = { kolom: [{ label: 'Simpanan pokok' }, { label: 'Simpanan wajib' }, { label: 'Modal hibah' }, { label: 'SHU' }, { label: 'Jumlah' }], baris: [{ label: 'Saldo awal', nilai: [0, 0, 0, 0, 0], k: 'sub' }, { label: 'Setoran simpanan anggota', nilai: [jt(10), jt(5), 0, 0, jt(15)] },
+      { label: 'Penerimaan hibah', nilai: [0, 0, jt(20), 0, jt(20)] }, { label: 'SHU tahun berjalan', nilai: [0, 0, 0, 3200000, 3200000] }, { label: 'Saldo akhir', nilai: [jt(10), jt(5), jt(20), 3200000, 38200000], k: 'tot' }] };
+    d.aruskas = { baris: [{ label: 'Arus kas dari kegiatan operasi', k: 'judul' }, { label: 'Penerimaan simpanan sukarela', nilai: jt(10) }, { label: 'Penyaluran pinjaman kepada anggota', nilai: -jt(25) }, { label: 'Penerimaan angsuran pokok pinjaman', nilai: jt(10) }, { label: 'Penerimaan jasa pinjaman', nilai: jt(2) },
+      { label: 'Penerimaan penjualan gerai', nilai: jt(15) }, { label: 'Pembelian persediaan', nilai: -jt(12) }, { label: 'Pembayaran beban operasional', nilai: -jt(3) }, { label: 'Jumlah arus kas operasi', nilai: -jt(3), k: 'sub' },
+      { label: 'Arus kas dari kegiatan investasi', k: 'judul' }, { label: 'Tidak ada transaksi', nilai: null }, { label: 'Jumlah arus kas investasi', nilai: 0, k: 'sub' }, { label: 'Arus kas dari kegiatan pendanaan', k: 'judul' }, { label: 'Penerimaan simpanan pokok', nilai: jt(10) },
+      { label: 'Penerimaan simpanan wajib', nilai: jt(5) }, { label: 'Penerimaan modal hibah', nilai: jt(20) }, { label: 'Jumlah arus kas pendanaan', nilai: jt(35), k: 'sub' }, { label: 'Kenaikan kas dan setara kas', nilai: jt(32), k: 'sub' }, { label: 'Saldo awal kas dan setara kas', nilai: 0 }, { label: 'Saldo akhir kas dan setara kas', nilai: jt(32), k: 'tot' }] };
+    d.calk = [{ bagian: 1, judul: 'Informasi umum', isi: 'KDKMP Sukamaju (koperasi rekaan untuk latihan) berdiri 1 Januari 2025. Usaha: gerai barang kebutuhan anggota dan pinjaman kepada anggota. Laporan untuk tahun yang berakhir 31 Desember 2025.' },
+      { bagian: 2, judul: 'Dasar penyusunan', isi: 'Disusun berdasarkan SAK EMKM dengan dasar akrual, kecuali arus kas (metode langsung), dalam Rupiah.' }, { bagian: 3, judul: 'Kebijakan akuntansi', isi: 'Piutang disajikan sebesar sisa pokok dikurangi penyisihan 2%. Persediaan sebesar harga beli; HPP diakui saat barang terjual.' },
+      { bagian: 4, judul: 'Rincian pos kas dan setara kas', isi: 'Kas Rp 24.000.000 dan Bank Rp 8.000.000, jumlah Rp 32.000.000 sesuai saldo kas dan rekening koran.' }, { bagian: 5, judul: 'Penjelasan lain (pajak)', isi: 'SHU sebelum pajak Rp 3.200.000 dengan peredaran bruto Rp 17.000.000.' }];
+    var ak = [['1110', 'Kas', 24, 0], ['1120', 'Bank', 8, 0], ['1130', 'Piutang Pinjaman Anggota', 15, 0], ['1131', 'Penyisihan Kerugian Piutang', 0, .3], ['1140', 'Persediaan Barang Gerai', 2, 0], ['2110', 'Simpanan Sukarela Anggota', 0, 10], ['2120', 'Utang Bunga Simpanan', 0, .5],
+      ['3110', 'Simpanan Pokok', 0, 10], ['3120', 'Simpanan Wajib', 0, 5], ['3140', 'Modal Hibah', 0, 20], ['4110', 'Partisipasi Jasa Anggota', 0, 2], ['4120', 'Partisipasi Penjualan Anggota', 0, 15], ['5100', 'Harga Pokok Penjualan (HPP)', 10, 0], ['6200', 'Beban Operasional', 3, 0],
+      ['6300', 'Beban Penyisihan Kerugian Piutang', .3, 0], ['6400', 'Beban Bunga Simpanan Sukarela', .5, 0]];
+    var pny = { '1131': [0, .3], '2120': [0, .5], '6300': [.3, 0], '6400': [.5, 0] };
+    d.lajur = { baris: ak.map(function (a) { var p = pny[a[0]] || [0, 0]; return { kode: a[0], nama: a[1], sd: jt(a[2] - p[0]), sk: jt(a[3] - p[1]), pd: jt(p[0]), pk: jt(p[1]), ad: jt(a[2]), ak: jt(a[3]) }; }), total: { sd: jt(62), sk: jt(62), pd: 800000, pk: 800000, ad: 62800000, ak: 62800000 } };
+    if (jenis === 'lap_neraca_saldo') return { per: '2025-12-31', mode: 'semua', baris: ak.map(function (a) { return { kode: a[0], nama: a[1], debit: jt(a[2]), kredit: jt(a[3]) }; }), total_debit: 62800000, total_kredit: 62800000 };
+    if (jenis === 'lap_likuiditas') return { per: '2025-12-31', rekap: { kas: jt(24), bank: jt(8), aset_likuid: jt(32), piutang_neto: 14700000, persediaan: jt(2), aset_lancar: 48700000, utang_lancar: 10500000, total_aset: 48700000, total_liabilitas: 10500000, total_ekuitas: 38200000, partisipasi_bruto: jt(17), shu_sebelum_pajak: 3200000 },
+      rasio: { cash: { nilai: 304.76, batas: 21, kesimpulan: 'Di atas batas 21% — sangat likuid.' }, current: { nilai: 463.81, batas: 125, kesimpulan: 'Di atas batas 125% — sangat likuid.' }, quick: { nilai: 444.76, batas: 100, kesimpulan: 'Di atas batas 100% — sangat likuid.' } },
+      saldo_kas_minimum: jt(10), dana_menganggur: jt(22), kewajiban_1_bulan: 500000, dana_dipinjamkan: 21500000, produktif: [{ nama: 'Piutang Pinjaman Anggota', nilai: jt(15) }], sensitif: [{ nama: 'Simpanan Sukarela Anggota', nilai: jt(10) }, { nama: 'Utang Bunga Simpanan', nilai: 500000 }],
+      kebijakan: { kebijakan_minimum: 'Aset likuid dijaga di atas 21% dari utang lancar.', dasar: 'Setara simpanan sukarela yang dapat ditarik sewaktu-waktu; ditetapkan Pengurus.', dokumen_pendukung: 'Daftar simpanan sukarela, daftar utang bunga, laporan posisi keuangan.', kebijakan_cadangan: 'Ditetapkan Pengurus sesuai simpanan yang dapat ditarik.', kebijakan_penghimpunan: 'Menghimpun simpanan anggota dengan jasa wajar.', kebijakan_penempatan: 'Dana yang belum terpakai disalurkan sebagai pinjaman anggota secara bertahap.' },
+      laporan: { ringkasan: 'Ketiga rasio di atas batas; aset likuid Rp 32.000.000; dana menganggur Rp 22.000.000; dana yang dapat dipinjamkan Rp 21.500.000.', evaluasi: 'Likuiditas aman; permintaan pinjaman Rp 25.000.000 melampaui batas aman sebesar Rp 3.500.000.', usulan: 'Salurkan pinjaman paling banyak Rp 21.500.000 secara bertahap; pantau penarikan simpanan sukarela.' } };
+    return d;
+  }
 
   /* ---------- gaya dokumen ---------- */
   D.css = function (o) {
@@ -177,14 +260,29 @@ var SIM = SIM || {};
       '.kaki{margin-top:5mm;border-top:1px solid #ddd;padding-top:2mm;font-size:' + (pt - 2.5) + 'pt;color:#555}.kaki td{vertical-align:middle}.kaki .qr{width:24mm}.kaki .qr img{width:21mm;height:21mm;display:block}' +
       '.batal-banner{border:1.5px solid #C4161C;color:#C4161C;text-align:center;font-weight:bold;letter-spacing:2px;padding:1.5mm;margin:2mm 0}' +
       '.wm{position:absolute;left:0;right:0;top:38%;text-align:center;font-size:' + (o.ukuran === 'A4' ? 64 : 44) + 'pt;font-weight:bold;letter-spacing:6px;color:rgba(196,22,28,.16);transform:rotate(-24deg);pointer-events:none}' +
+      '.rinci.kecil{font-size:' + (pt - 1.5) + 'pt}.rinci.kecil td,.rinci.kecil th{padding:1.1mm 1.1mm}' +
+      '.rinci tr.sub td{font-weight:bold;border-top:1px solid #999}.rinci tr.tot td{font-weight:bold;border-top:1.5px solid #333;border-bottom:1.5px solid #333}' +
+      '.rinci tr.jdl td{font-weight:bold;text-transform:uppercase;font-size:' + (pt - 1.5) + 'pt;letter-spacing:.5px;background:#F2F5F4;padding-top:2.2mm}' +
+      '.sub-judul{font-weight:bold;font-size:' + (pt + .5) + 'pt;color:' + aksen + ';margin:4mm 0 1.5mm}' +
       '.peringatan-kop{background:#FFF4D6;border:1px solid #7A4B00;color:#7A4B00;padding:1.5mm 2mm;margin-bottom:2mm;font-size:' + (pt - 1) + 'pt}' +
       /* struk */
       '.struk{font-family:"Courier New",Courier,monospace;font-size:8.5pt}.struk .c{text-align:center}.struk img.logo{width:16mm;margin:0 auto 1mm;display:block}' +
       '.struk .garis{border-top:1px dashed #333;margin:1.5mm 0}.struk td{padding:.4mm 0}.struk .u{text-align:right;white-space:nowrap}.struk .qr img{width:20mm;height:20mm;margin:1mm auto;display:block}';
   };
 
+  function isiSel(k, v) { if (v === '' || v == null) return ''; return k.uang === 2 ? F.akun(v) : k.uang ? F.rupiah(v) : esc(v); }
   function baris2(kolom, r) {
-    return '<tr>' + kolom.map(function (k, i) { var v = r[i]; var isi = k.uang ? (v === '' || v == null ? '' : F.rupiah(v)) : esc(v == null ? '' : v); return '<td' + (k.uang ? ' class="u"' : '') + '>' + isi + '</td>'; }).join('') + '</tr>';
+    if (r && !Array.isArray(r)) {                                     // baris berjenis laporan: judul / sub / tot
+      if (r.k === 'judul') return '<tr class="jdl"><td colspan="' + kolom.length + '">' + esc(r.sel[0]) + '</td></tr>';
+      return '<tr' + (r.k ? ' class="' + r.k + '"' : '') + '>' + kolom.map(function (k, i) { return '<td' + (k.uang ? ' class="u"' : '') + '>' + isiSel(k, r.sel[i]) + '</td>'; }).join('') + '</tr>';
+    }
+    return '<tr>' + kolom.map(function (k, i) { return '<td' + (k.uang ? ' class="u"' : '') + '>' + isiSel(k, r[i]) + '</td>'; }).join('') + '</tr>';
+  }
+  function htmlTabel(t) {
+    var k = t.kolom;
+    return '<table class="rinci' + (t.kecil ? ' kecil' : '') + '"><thead><tr>' + k.map(function (c) { return '<th' + (c.uang ? ' style="text-align:right"' : '') + '>' + esc(c.l) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+      (t.baris.length ? t.baris.map(function (r) { return baris2(k, r); }).join('') : '<tr><td colspan="' + k.length + '">Belum ada transaksi.</td></tr>') + '</tbody>' +
+      (t.total ? '<tfoot>' + baris2(k, t.total) + '</tfoot>' : '') + '</table>';
   }
 
   /* lembar → HTML satu halaman. o: { ukuran, template, aksenTema, profil, logo, logoMono, qr, urlVerifikasi, peringatan, dicetak } */
@@ -205,21 +303,18 @@ var SIM = SIM || {};
     var kop = tpl.kop === 'tengah'
       ? '<table class="kop tengah"><tr><td>' + (o.logo ? '<img src="' + o.logo + '" alt="">' : '') + '<div class="nama">' + esc(p.nama) + '</div><div class="alamat">' + esc(p.alamat) + (p.npwp ? ' · NPWP ' + esc(p.npwp) : '') + '</div></td></tr></table>'
       : '<table class="kop"><tr>' + (o.logo ? '<td class="logo"><img src="' + o.logo + '" alt=""></td>' : '') + '<td><div class="nama">' + esc(p.nama) + '</div><div class="alamat">' + esc(p.alamat) + (p.npwp ? '<br>NPWP ' + esc(p.npwp) : '') + (p.telepon ? ' · Telp. ' + esc(p.telepon) : '') + '</div></td></tr></table>';
-    var h = '<div class="lembar">' + (batal ? '<div class="wm">DIBATALKAN</div>' : '') + (o.peringatan ? '<div class="peringatan-kop">' + esc(o.peringatan) + '</div>' : '') + kop + '<div class="kop-garis"></div>' +
+    var peringatan = o.peringatan || L.peringatan;
+    var h = '<div class="lembar">' + (batal ? '<div class="wm">DIBATALKAN</div>' : '') + (peringatan ? '<div class="peringatan-kop">' + esc(peringatan) + '</div>' : '') + kop + '<div class="kop-garis"></div>' +
       '<table class="judul"><tr><td><h1>' + esc(L.judul) + '</h1></td><td class="no">' + esc(L.labelNomor || 'Nomor') + ': <b>' + esc(L.nomor || '-') + '</b><br>' + esc(L.labelTanggal || 'Tanggal') + ': ' + esc(F.tanggal(L.tanggal, 'panjang')) + '</td></tr></table>' +
       (batal ? '<div class="batal-banner">DOKUMEN INI DIBATALKAN</div>' : '') +
       (L.paragraf ? '<div class="par">' + esc(L.paragraf) + '</div>' : '') +
       (L.meta ? '<table class="meta">' + L.meta.map(function (m) { return '<tr><td class="l">' + esc(m[0]) + '</td><td class="t">:</td><td>' + esc(m[1]) + '</td></tr>'; }).join('') + '</table>' : '') +
       (L.ringkas ? '<table class="ringkas"><tr>' + L.ringkas.map(function (r) { return '<td><div class="k">' + esc(r[0]) + '</div><div class="v">' + F.rupiah(r[1]) + '</div></td>'; }).join('') + '</tr></table>' : '');
-    if (L.tabel) {
-      var k = L.tabel.kolom;
-      h += '<table class="rinci"><thead><tr>' + k.map(function (c) { return '<th' + (c.uang ? ' style="text-align:right"' : '') + '>' + esc(c.l) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-        (L.tabel.baris.length ? L.tabel.baris.map(function (r) { return baris2(k, r); }).join('') : '<tr><td colspan="' + k.length + '">Belum ada transaksi.</td></tr>') + '</tbody>' +
-        (L.tabel.total ? '<tfoot>' + baris2(k, L.tabel.total) + '</tfoot>' : '') + '</table>';
-    }
+    if (L.tabel) h += htmlTabel(L.tabel);
+    if (L.bagian) L.bagian.forEach(function (b) { h += '<div class="sub-judul">' + esc(b.judul) + '</div>' + (b.teks ? '<div class="par">' + esc(b.teks) + '</div>' : '') + (b.tabel ? htmlTabel(b.tabel) : ''); });
     if (L.jumlah != null && !L.tanpaTerbilang) h += '<table class="jml"><tr><td class="kotak">' + F.rupiah(L.jumlah) + '</td><td class="tb">Terbilang: ' + esc(F.terbilangRupiah(L.jumlah)) + '</td></tr></table>';
     if (L.catatan) h += '<div class="cat">' + esc(L.catatan) + '</div>';
-    h += '<div class="tempat">Bontang, ' + esc(F.tanggal(L.tanggal, 'panjang')) + '</div>' +
+    h += '<div class="tempat">' + esc(p.kota || 'Bontang') + ', ' + esc(F.tanggal(L.tanggal, 'panjang')) + '</div>' +
       '<table class="ttd"><tr>' + L.ttd.map(function (t) { return '<td><div class="p">' + esc(t.peran) + '</div><span class="n">' + (esc(t.nama) || '&nbsp;') + '</span></td>'; }).join('') + '</tr></table>' + kaki + '</div>';
     return h;
   };

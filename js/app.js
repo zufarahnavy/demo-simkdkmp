@@ -8,7 +8,7 @@
 (function (W, D) {
   'use strict';
   var R = MR.Router, UI = MR.UI;
-  var DEMO_SKRIP = ['js/logika/logika-inti.js', 'js/logika/logika-jurnal.js', 'js/logika/logika-simpanan.js', 'js/logika/logika-anggota.js', 'js/logika/logika-beranda.js',
+  var DEMO_SKRIP = ['js/logika/logika-inti.js', 'js/logika/logika-jurnal.js', 'js/logika/logika-simpanan.js', 'js/logika/logika-anggota.js', 'js/logika/logika-buku.js', 'js/logika/logika-aset.js', 'js/logika/logika-laporan.js', 'js/logika/logika-beranda.js',
     'js/logika/logika-tema.js', 'js/logika/logika-dokumen.js', 'js/logika/logika-pengaturan.js', 'js/logika/logika-setup.js', 'js/demo-env.js', 'js/demo-seed.js', 'js/lib/qrcode.js'];
   var V = '?v=' + SIM.VERSI;
 
@@ -16,7 +16,7 @@
     MR.Layar.teks('Menyiapkan mode demo', 'Memuat logika pembukuan di peramban…');
     return Promise.all(DEMO_SKRIP.map(function (s) { return X.muatSkrip(s + V); })).then(function () {
       SIM.siapkan();
-      var env = SIM.buatEnvDemo({ iterasiPin: 40 }); SIM.env = env;
+      var env = SIM.buatEnvDemo({ iterasiPin: 40, kunci: 'kdkmp_demo_v2' }); SIM.env = env;   // v2: data demo Tahap 2 (aset, hibah, kartu)
       if (!env.muat()) {
         MR.Layar.teks('Membuat data contoh 12 bulan', 'Setoran, kas, jurnal, dan kwitansi — sekali saja');
         return new Promise(function (ok) { setTimeout(function () { SIM.Demo.seed(env); ok(); }, 60); });

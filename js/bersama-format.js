@@ -5,7 +5,7 @@
  * Tanpa DOM, tanpa layanan GAS. Disalin ke backend sebagai Bersama_Format.gs.
  * ===================================================================== */
 var SIM = SIM || {};
-SIM.VERSI = '1.0.0';
+SIM.VERSI = '1.1.0';
 /* Modul didaftarkan lalu dijalankan berurutan prioritas saat SIM.siapkan() dipanggil, sehingga urutan
  * berkas di proyek Apps Script (atau urutan <script>) tidak berpengaruh. Aman dipanggil berkali-kali. */
 SIM.siapkan = SIM.siapkan || function () {
@@ -32,6 +32,8 @@ SIM.siapkan = SIM.siapkan || function () {
     },
     /* "Rp 1.234.567" — spasi tak-putus agar Rp & angka tidak terpisah baris */
     rupiah: function (n) { n = Math.round(Number(n) || 0); return (n < 0 ? '-' : '') + 'Rp' + NBSP + F.ribuan(Math.abs(n)); },
+    /* angka laporan keuangan: tanpa "Rp", negatif dalam kurung, nol jadi "-" */
+    akun: function (n) { n = Math.round(Number(n) || 0); return n === 0 ? '-' : (n < 0 ? '(' + F.ribuan(-n) + ')' : F.ribuan(n)); },
     persen: function (n, d) { if (n == null || !isFinite(n)) return '—'; return (Number(n).toFixed(d == null ? 1 : d)).replace('.', ',') + '%'; },
     terbilang: function (n) {
       n = Math.floor(Math.abs(Number(n) || 0));
@@ -135,15 +137,22 @@ SIM.siapkan = SIM.siapkan || function () {
       KWT: { pola: 'KWT/{TAHUN}/{N4}', reset: 'tahunan' }, BKM: { pola: 'BKM-{N3}', reset: 'berlanjut' },
       BKK: { pola: 'BKK-{N3}', reset: 'berlanjut' }, BM: { pola: 'BM-{N3}', reset: 'berlanjut' },
       SA: { pola: 'SA-{N3}', reset: 'berlanjut' }, BAST: { pola: 'BAST/{TAHUN}/{N3}', reset: 'tahunan' },
-      BP: { pola: 'BP/{TAHUN}/{N4}', reset: 'tahunan' }, ANG: { pola: 'KDKMP-{N4}', reset: 'berlanjut' }
+      BP: { pola: 'BP/{TAHUN}/{N4}', reset: 'tahunan' }, ANG: { pola: 'KDKMP-{N4}', reset: 'berlanjut' },
+      INV: { pola: 'INV-{N3}', reset: 'berlanjut' }
     },
     login: { identitas: ['no_anggota'] },
     keamanan: { kunci_gagal: 5, kunci_menit: 15, sesi_jam: 8, sesi_idle_menit: 30, ktp_maks_mb: 5 },
     hak_pengurus: { dashboard: true, anggota: true, ktp: true, laporan: true },
     dokumen: { struk_lebar: 80 },
-    tema: { aktif_id: 'zamrud', versi: 1 }
+    tema: { aktif_id: 'zamrud', versi: 1 },
+    /* Laporan keuangan (5.9): dasar penyusunan & penyisihan piutang (LKP: 2% dari sisa piutang, A-10) */
+    laporan: { dasar: 'SAK EMKM', penyisihan_pct: 2, kota: 'Bontang' },
+    /* Likuiditas (5.10): batas rasio LKP (belum diverifikasi), saldo kas minimum ditetapkan Pengurus */
+    likuiditas: { batas_cash: 21, batas_current: 125, batas_quick: 100, saldo_kas_minimum: null, kewajiban_manual: [],
+      kebijakan_minimum: '', dasar: '', dokumen_pendukung: '', kebijakan_cadangan: '', kebijakan_penghimpunan: '', kebijakan_penempatan: '',
+      ringkasan: '', evaluasi: '', usulan: '' }
   };
-  S.NAMA_NOMOR = { KWT: 'Kwitansi', BKM: 'Bukti Kas Masuk', BKK: 'Bukti Kas Keluar', BM: 'Bukti Memorial', SA: 'Saldo Awal', BAST: 'BAST Hibah', BP: 'Bukti Potong', ANG: 'Nomor Anggota' };
+  S.NAMA_NOMOR = { KWT: 'Kwitansi', BKM: 'Bukti Kas Masuk', BKK: 'Bukti Kas Keluar', BM: 'Bukti Memorial', SA: 'Saldo Awal', BAST: 'BAST Hibah', BP: 'Bukti Potong', ANG: 'Nomor Anggota', INV: 'Kode Aset Inventaris' };
 
   /* ---------- peran & menu bawaan (7.6). Pengaturan menu hanya mengubah tampilan (FR-19.7) ---------- */
   S.PERAN = { bendahara: 'Bendahara', pengurus: 'Pengurus', anggota: 'Anggota' };
@@ -152,9 +161,9 @@ SIM.siapkan = SIM.siapkan || function () {
     { id: 'anggota', label: 'Anggota', ikon: 'users', grup: 'utama', peran: ['bendahara', 'pengurus'], anak: [['anggota', 'Daftar Anggota'], ['galeri-ktp', 'Galeri KTP']] },
     { id: 'simpanan', label: 'Simpanan', ikon: 'piggy-bank', grup: 'utama', peran: ['bendahara'], anak: [['simpanan?jenis=pokok', 'Simpanan Pokok'], ['simpanan?jenis=wajib', 'Simpanan Wajib'], ['simpanan?jenis=sukarela', 'Simpanan Sukarela'], ['setoran-massal', 'Setoran Massal']] },
     { id: 'kas', label: 'Kas & Bank', ikon: 'wallet', grup: 'utama', peran: ['bendahara'] },
-    { id: 'aset', label: 'Aset & Hibah', ikon: 'archive', grup: 'utama', peran: ['bendahara'], tahap: 2 },
-    { id: 'jurnal', label: 'Jurnal & Buku', ikon: 'book-open', grup: 'utama', peran: ['bendahara'], anak: [['jurnal', 'Daftar Bukti'], ['jurnal?baru=1', 'Jurnal Umum'], ['buku-besar', 'Buku Besar']] },
-    { id: 'laporan', label: 'Laporan', ikon: 'chart-column', grup: 'utama', peran: ['bendahara', 'pengurus'], tahap: 2 },
+    { id: 'aset', label: 'Aset & Hibah', ikon: 'archive', grup: 'utama', peran: ['bendahara'], anak: [['aset', 'Buku Aset'], ['aset?tab=hibah', 'Buku Hibah']] },
+    { id: 'jurnal', label: 'Jurnal & Buku', ikon: 'book-open', grup: 'utama', peran: ['bendahara'], anak: [['jurnal', 'Daftar Bukti'], ['jurnal?baru=1', 'Jurnal Umum'], ['buku-besar', 'Buku Besar'], ['neraca-saldo', 'Neraca Saldo'], ['buku-pembantu', 'Buku Pembantu'], ['rekonsiliasi', 'Rekonsiliasi']] },
+    { id: 'laporan', label: 'Laporan', ikon: 'chart-column', grup: 'utama', peran: ['bendahara', 'pengurus'], anak: [['laporan', 'Laporan Keuangan'], ['penyesuaian', 'Penyesuaian & Neraca Lajur', ['bendahara']], ['likuiditas', 'Likuiditas'], ['tutup-buku', 'Tutup Buku', ['bendahara']]] },
     { id: 'usaha', label: 'Unit Usaha', ikon: 'store', grup: 'utama', peran: ['bendahara'], tahap: 3 },
     { id: 'dokumen', label: 'Dokumen', ikon: 'file-text', grup: 'utama', peran: ['bendahara', 'pengurus'] },
     { id: 'pengaturan', label: 'Pengaturan', ikon: 'settings', grup: 'lainnya', peran: ['bendahara'], wajib: true, anak: [['pengaturan', 'Pengaturan Umum'], ['tema', 'Tampilan & Tema'], ['pengguna', 'Pengguna & Akses'], ['saldo-awal', 'Saldo Awal']] },

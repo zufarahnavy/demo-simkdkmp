@@ -200,7 +200,7 @@
             '<td class="aksi-m kanan" style="width:56px"><button class="btn ikon hantu kecil" data-a="menu" data-pop aria-label="Aksi untuk ' + e(a.nama) + '">' + ik('ellipsis-vertical') + '</button></td></tr>';
         }).join('');
         ctx.el.innerHTML = X.kepala('Anggota', e(F.ribuan(f.aktif)) + ' aktif · ' + e(F.ribuan(f.nonaktif)) + ' nonaktif · total simpanan ' + e(F.rupiah(f.total_simpanan)),
-          b ? '<button class="btn" data-a="impor">' + ik('upload', 'kecil') + 'Impor CSV</button><button class="btn primer" data-a="tambah" data-kunci="n">' + ik('user-plus', 'kecil') + 'Tambah Anggota</button>' : '') +
+          Ekspor.tombol() + (b ? '<button class="btn" data-a="impor">' + ik('upload', 'kecil') + 'Impor CSV</button><button class="btn primer" data-a="tambah" data-kunci="n">' + ik('user-plus', 'kecil') + 'Tambah Anggota</button>' : '')) +
           '<div class="kartu masuk-2"><div class="saring">' + X.cari('Cari nama, nomor, NIK, atau HP…', p.q) +
           X.pilihan('status', [['semua', 'Semua status'], ['aktif', 'Aktif'], ['nonaktif', 'Nonaktif']], p.status, 'Status') +
           X.pilihan('urut', [['', 'Urut nomor'], ['nama', 'Urut nama'], ['terbaru', 'Terbaru masuk']], p.urut, 'Urutan') + '</div>' +
@@ -212,6 +212,16 @@
         ctx.aksi({
           tambah: function () { formAnggota(null, function (r, baru) { R.muatUlang(); if (baru) UI.konfirmasi({ judul: 'Buat akun login sekarang?', pesan: 'Anggota dapat masuk ke Portal Anggota untuk melihat saldo dan kwitansinya.', ok: 'Buat akun', batal: 'Nanti saja' }).then(function (y) { if (y) T('anggota.buatAkun', { id: r.id }).then(function (x) { X.pinSekali('Akun login dibuat', x); }).catch(UI.galat); }); }); },
           impor: impor,
+          ekspor: function (btn) {
+            var sub = 'Per ' + F.tanggal(X.hariIni(), 'panjang') + ' · ' + ({ semua: 'semua status', aktif: 'aktif', nonaktif: 'nonaktif' }[p.status] || p.status) + (p.q ? ' · cari "' + p.q + '"' : '');
+            var kol = [{ l: 'No. Anggota', lebar: 14 }, { l: 'Nama', lebar: 28 }, { l: 'No. HP', lebar: 16 }, { l: 'Alamat', lebar: 40 }, { l: 'Tanggal masuk', lebar: 14 }, { l: 'Status', lebar: 10 }, { l: 'Total simpanan', uang: 1 }];
+            var semua = function () { return Q('anggota.list', Object.assign({}, p, { semua: true, hal: 1 }), { paksa: true }); };
+            var bentuk = function (s) { return { baris: s.baris.map(function (a) { return [a.no_anggota, a.nama, a.no_hp, a.alamat, F.tanggal(a.tanggal_masuk), a.status === 'aktif' ? 'Aktif' : 'Nonaktif', a.total_simpanan]; }), total: ['', 'Jumlah ' + s.total + ' anggota', '', '', '', '', s.baris.reduce(function (t, a) { return t + a.total_simpanan; }, 0)] }; };
+            Ekspor.menu(btn, {
+              excel: function () { return semua().then(function (s) { var t = bentuk(s); return Ekspor.excel('Daftar Anggota ' + X.hariIni(), [{ nama: 'Anggota', judul: ['Daftar Anggota', sub, 'NIK tidak diekspor demi kerahasiaan data pribadi.'], kolom: kol, baris: t.baris, total: t.total }]); }); },
+              pdf: function () { return semua().then(function (s) { var t = bentuk(s); return Ekspor.pdf({ judul: 'DAFTAR ANGGOTA', sub: sub, kolom: kol, baris: t.baris, total: t.total }); }); }
+            });
+          },
           menu: function (btn) {
             var id = btn.closest('tr').dataset.id, a = d.baris.filter(function (x) { return x.id === id; })[0];
             X.pop(btn, [{ label: 'Lihat detail', ikon: 'eye', fn: function () { detail(id, ctx); } }].concat(b ? [
